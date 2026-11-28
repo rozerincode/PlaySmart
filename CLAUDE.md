@@ -97,6 +97,25 @@ test/
 8. Bir görevi bitirince `docs/GOREV_DAGILIMI.md` içindeki kutucuğu `[x]` yap (aynı PR'da).
 9. Figma tasarımı geldiğinde renk/yazı değerleri `lib/theme/` içinde tek yerden tanımlanır.
 
+## Altyapı (merge edildikten sonra hazır olanlar)
+
+- `models/game_id.dart` — `GameId` enum: 5 oyunun kalıcı anahtarı (`key`), adı, simgesi, renkleri.
+  Skor kaydederken `gameId: GameId.math.key` kullanılır.
+- `controllers/stats_controller.dart` — `context.read<StatsController>().record(GameScore(...))`
+  skoru kaydeder, rekor kırıldıysa `true` döner; ana menü otomatik güncellenir.
+- `controllers/settings_controller.dart` — tema modu + `hapticsEnabled` (titreşim öncesi kontrol et).
+- `theme/app_colors.dart`, `theme/app_theme.dart` — renkler yalnızca buradan okunur.
+- `core/responsive.dart` — `context.wp()`, `context.hp()`, `context.sp()` (FOG-1).
+- `test/helpers/fake_score_repository.dart` — testlerde kullanılacak sahte depo.
+
+## Ortam notları
+
+- **Proje yolunda Türkçe karakter olmamalı** (ör. `Masaüstü`). Windows'ta `flutter analyze`
+  bu yolda çöküyor. Önerilen konum: `C:\dev\PlaySmart`. OneDrive klasörü de dosya kilitleme
+  sorunları çıkarır.
+- `google_fonts` 8.x'e sabitlendi; 9.x Flutter 3.47 ile derlenmiyor.
+- Widget testlerinde fontlar için: `await tester.runAsync(GoogleFonts.pendingFonts);`
+
 ## Komutlar
 
 ```bash
