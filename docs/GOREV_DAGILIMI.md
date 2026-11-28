@@ -6,9 +6,9 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 ## Rozerin DEVECİ (`rozerincode`)
 
 ### Ortak altyapı
-- [ ] Proje iskeleti, paketler, katı `analysis_options.yaml` — `feature/rozerin-altyapi`
-- [ ] `models/game_score.dart`, `repository/score_repository.dart`, `repository/local_score_repository.dart`
-- [ ] Tema: `theme/` (açık/koyu, Nunito, oyun renkleri) + tema geçişi ve kalıcılığı (FG-8)
+- [x] Proje iskeleti, paketler, katı `analysis_options.yaml` — `feature/rozerin-altyapi`
+- [x] `models/game_score.dart`, `repository/score_repository.dart`, `repository/local_score_repository.dart`
+- [x] Tema: `theme/` (açık/koyu, Nunito, oyun renkleri) + tema geçişi ve kalıcılığı (FG-8)
 - [ ] Splash ekranı — `feature/rozerin-splash-menu`
 - [ ] Ana menü + `widgets/game_card.dart` (ad, simge, en yüksek skor — FG-1, FG-2)
 

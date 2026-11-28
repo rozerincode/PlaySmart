@@ -73,7 +73,7 @@ test/
 - Arayüz metinleri Türkçe. Kod tanımlayıcıları İngilizce, yorumlar/DartDoc Türkçe.
 - Font: Nunito (`google_fonts`). Oyun renkleri: 2048 sarı/turuncu, Matematik kırmızı,
   Kelime mavi, Kuş yeşil, Uzaylı mor.
-- Paketler: `provider`, `shared_preferences`, `google_fonts`, `confetti`, `flutter_launcher_icons`
+- Paketler: `material_ui`, `provider`, `shared_preferences`, `google_fonts`, `confetti`, `flutter_launcher_icons`
   (dev), `flutter_test`, `integration_test`. Yeni paket eklemek ekip onayı ister.
 
 ## Ekip iş akışı — Claude için kesin kurallar
@@ -96,6 +96,32 @@ test/
    `test(matematik): combo testleri`, `docs: rapor güncellendi`, `chore: ...`.
 8. Bir görevi bitirince `docs/GOREV_DAGILIMI.md` içindeki kutucuğu `[x]` yap (aynı PR'da).
 9. Figma tasarımı geldiğinde renk/yazı değerleri `lib/theme/` içinde tek yerden tanımlanır.
+
+## Altyapı (merge edildikten sonra hazır olanlar)
+
+- `models/game_id.dart` — `GameId` enum: 5 oyunun kalıcı anahtarı (`key`), adı, simgesi, renkleri.
+  Skor kaydederken `gameId: GameId.math.key` kullanılır.
+- `controllers/stats_controller.dart` — `context.read<StatsController>().record(GameScore(...))`
+  skoru kaydeder, rekor kırıldıysa `true` döner; ana menü otomatik güncellenir.
+- `controllers/settings_controller.dart` — tema modu + `hapticsEnabled` (titreşim öncesi kontrol et).
+- `theme/app_colors.dart`, `theme/app_theme.dart` — renkler yalnızca buradan okunur.
+- `core/responsive.dart` — `context.wp()`, `context.hp()`, `context.sp()` (FOG-1).
+- `test/helpers/fake_score_repository.dart` — testlerde kullanılacak sahte depo.
+
+## Ortam notları
+
+- **Proje yolunda Türkçe karakter olmamalı** (ör. `Masaüstü`). Windows'ta `flutter analyze`
+  bu yolda çöküyor. Önerilen konum: `C:\dev\PlaySmart`. OneDrive klasörü de dosya kilitleme
+  sorunları çıkarır.
+- **Sürüm: Flutter 3.50.1 · Dart 3.14.0 · DevTools 2.61.0.** İkiniz de bu sürümü kullanın
+  (`flutter --version`). `pubspec.yaml` bunu `flutter: ">=3.50.1"` ile zorunlu kılar.
+- **`package:flutter/material.dart` KULLANILMAZ** — Flutter 3.50'de deprecated. Material için
+  `import 'package:material_ui/material_ui.dart';` yazılır (Cupertino için `cupertino_ui`).
+  `flutter/widgets.dart`, `flutter/services.dart`, `flutter/foundation.dart` aynen kullanılır.
+- `confetti` paketi hâlâ `flutter/material.dart` kullanıyor. Oyun sonu ekranında tema/renk
+  sorunu görülürse `MaterialApp.builder` içinde `MaterialUiCompatibilityBridge` kullanılır
+  (bkz. material_ui README, "Bridge legacy dependencies").
+- Widget testlerinde fontlar için: `await tester.runAsync(GoogleFonts.pendingFonts);`
 
 ## Komutlar
 
