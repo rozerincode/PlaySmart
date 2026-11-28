@@ -12,7 +12,7 @@ Claude Code bu dosyayı her oturumda otomatik okur. Kurallar değişirse bu dosy
 - **Kaynak gereksinim belgesi:** `docs/PlaySmart_Proje_Raporu.pdf` (hocaya teslim edilen ön rapor).
   Rapordaki gereksinimler (FG-1…FG-10, FOG-1…FOG-7) bağlayıcıdır. Rapordan sapma gerekiyorsa
   önce ekibe sorulur ve rapor da güncellenir.
-- Ayrıntılı görevler: `docs/GOREV_DAGILIMI.md` — iş akışı: `CONTRIBUTING.md`
+- Ayrıntılı görevler: `docs/GOREV_DAGILIMI.md` — iş akışı: `CONTRIBUTING.md` — tasarım: `docs/FIGMA_PROMPTS.md`
 
 **Kalite hedefi:** Proje çok profesyonel olmalı. Sınıfta benzer bir proje yapan başka biri var;
 kod kalitesi, testler, CI, tasarım ve dokümantasyon ondan açıkça üstün olmalı.
