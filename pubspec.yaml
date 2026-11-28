@@ -4,7 +4,9 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.7
+  # Ekipte herkes aynı sürümü kullanır: Flutter 3.50.1 / Dart 3.14.0.
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
 
 # Rapordaki (§6) tüm paketler baştan eklendi; böylece ileride iki kişinin
 # aynı anda pubspec değiştirip çakışma yaşaması önlenir.
@@ -12,8 +14,8 @@ dependencies:
   flutter:
     sdk: flutter
   confetti: ^0.8.0
-  # 9.x, Flutter 3.47 ile uyumsuz material_ui paketine geçti; 8.x kullanılıyor.
-  google_fonts: ^8.2.1
+  google_fonts: ^9.0.0
+  material_ui: ^1.11.1
   provider: ^6.1.5+1
   shared_preferences: ^2.5.6
 
