@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'controllers/settings_controller.dart';
 import 'controllers/stats_controller.dart';
 import 'repository/score_repository.dart';
-import 'screens/placeholder_home.dart';
+import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 /// Uygulamanın kök widget'ı.
@@ -28,7 +29,9 @@ class PlaySmartApp extends StatelessWidget {
   /// Skor deposu (soyut arayüz).
   final ScoreRepository repository;
 
-  /// Açılış ekranı; verilmezse varsayılan ekran kullanılır.
+  /// Açılış ekranı; verilmezse splash ardından ana menü gösterilir.
+  ///
+  /// Testlerde splash'i atlamak için doğrudan bir ekran verilebilir.
   final Widget? home;
 
   @override
@@ -37,7 +40,10 @@ class PlaySmartApp extends StatelessWidget {
       providers: [
         Provider<ScoreRepository>.value(value: repository),
         ChangeNotifierProvider(create: (_) => SettingsController(prefs)),
+        // Splash gösterilirken istatistikler arka planda yüklensin diye
+        // tembel (lazy) değil.
         ChangeNotifierProvider(
+          lazy: false,
           create: (_) => StatsController(repository)..load(),
         ),
       ],
@@ -48,7 +54,7 @@ class PlaySmartApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: settings.themeMode,
-          home: home ?? const PlaceholderHome(),
+          home: home ?? SplashScreen(next: (_) => const HomeScreen()),
         ),
       ),
     );
