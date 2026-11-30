@@ -42,6 +42,9 @@ Future<void> _openFromMenu(WidgetTester tester, GameId game) async {
   // kare ürettiği için zamanı soru süresi dolana kadar ileri sarar.
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
+  // 3-2-1-Başla! geri sayımı.
+  expect(find.text('3'), findsOneWidget);
+  await tester.pump(const Duration(seconds: 4));
 }
 
 /// Ekrandaki Türkçe kelimeyi bulup doğru İngilizce şıkka dokunur.
@@ -78,7 +81,12 @@ void main() {
     }
     expect(tester.takeException(), isNull);
 
+    // Oyun sürerken geri tuşu oyunu kapatmaz, duraklatır.
     await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Oyun Duraklatıldı'), findsOneWidget);
+
+    await tester.tap(find.text('Ana Menüye Dön'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
   });
@@ -94,12 +102,16 @@ void main() {
         await _answerCorrectly(tester);
       }
 
-      // Hepsi doğru: 10+10+20+20+20+30+30+30+30+30 = 230.
-      expect(find.text('Skorun'), findsOneWidget);
-      expect(find.text('230'), findsOneWidget);
-      expect(find.text('Hepsi doğru, harika! 🎉'), findsOneWidget);
+      // Skor sayacı ve konfeti bitsin.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 5));
 
-      await tester.pageBack();
+      // Hepsi doğru: 10+10+20+20+20+30+30+30+30+30 = 230; ilk oyun = rekor.
+      expect(find.text('Yeni Rekor! 🎉'), findsOneWidget);
+      expect(find.text('230'), findsOneWidget);
+      expect(find.text('10/10'), findsOneWidget);
+
+      await tester.tap(find.text('Ana Menü'));
       await tester.pumpAndSettle();
       expect(find.text('Rekor 230'), findsOneWidget);
 

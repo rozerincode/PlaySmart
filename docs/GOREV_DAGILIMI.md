@@ -16,16 +16,16 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] 2048 ve İngilizce Kelime ekranları menüye bağlandı (`screens/game_routes.dart`)
 
 ### Oyunlar
-- [ ] **2048** — `logic/game_2048_logic.dart` + `screens/game_2048_screen.dart` — `feature/rozerin-2048`
+- [x] **2048** — `logic/game_2048_logic.dart` + `screens/game_2048_screen.dart` — `feature/rozerin-2048`
   - [x] Mantık (#5)
   - [x] Tahta: kaydırma, ok tuşları, taş animasyonları — `widgets/game_2048_board.dart`
-  - [x] Ekran: skor/rekor, geri al, yeni oyun, 2048 bildirimi, skor kaydı, titreşim — `screens/game_2048_screen.dart`
-  - [ ] Geri sayım / duraklatma / oyun sonu bağlantısı (Alperen'in ortak widget'ları bekleniyor)
-- [ ] **İngilizce Kelime** — `logic/english_logic.dart` + `data/words.dart` (100+ kelime) + ekran — `feature/rozerin-kelime`
+  - [x] Ekran: skor/rekor, geri al, 2048 bildirimi, skor kaydı, titreşim — `screens/game_2048_screen.dart`
+  - [x] Geri sayım, duraklat/devam, geri tuşu ve arka planda otomatik duraklatma, oyun sonu ekranı (FG-3…FG-6)
+- [x] **İngilizce Kelime** — `logic/english_logic.dart` + `data/words.dart` (100+ kelime) + ekran — `feature/rozerin-kelime`
   - [x] Mantık + 125 kelime + ortak `logic/combo_counter.dart` (FG-10)
   - [x] 12 sn soru süresi
-  - [x] Ekran: ilerleme çubuğu, süre çubuğu, combo rozeti, doğru/yanlış animasyonu, sonuç ve hata tekrarı, skor kaydı — `screens/english_screen.dart`
-  - [ ] Geri sayım / duraklatma / oyun sonu bağlantısı (Alperen'in ortak widget'ları bekleniyor)
+  - [x] Ekran: ilerleme çubuğu, süre çubuğu, combo rozeti, doğru/yanlış animasyonu, skor kaydı — `screens/english_screen.dart`
+  - [x] Geri sayım, duraklat/devam, geri tuşu ve arka planda otomatik duraklatma, oyun sonu ekranı (FG-3…FG-6)
 
 ### Testler
 - [x] `test/logic/game_2048_logic_test.dart`
