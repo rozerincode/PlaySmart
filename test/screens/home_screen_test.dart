@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:playsmart/models/game_id.dart';
 import 'package:playsmart/models/game_score.dart';
 import 'package:playsmart/screens/coming_soon_screen.dart';
+import 'package:playsmart/screens/game_2048_screen.dart';
 import 'package:playsmart/screens/home_screen.dart';
 import 'package:playsmart/widgets/game_card.dart';
+import 'package:playsmart/widgets/game_detail_sheet.dart';
 
 import '../helpers/fake_score_repository.dart';
 import '../helpers/pump_app.dart';
@@ -57,20 +59,40 @@ void main() {
       expect(find.text('Rekor 80'), findsOneWidget);
     });
 
-    testWidgets('karta dokununca oyun ekranı açılır, geri dönülür', (
+    testWidgets('karta dokununca detay sayfası, "Oyna" ile oyun açılır', (
       tester,
     ) async {
       await pumpApp(tester, home: const HomeScreen());
 
       await tester.tap(find.byKey(const ValueKey(GameId.game2048)));
       await tester.pumpAndSettle();
+      expect(find.byType(GameDetailSheet), findsOneWidget);
+      expect(find.text('Nasıl oynanır?'), findsOneWidget);
+
+      await tester.tap(find.text('Oyna'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Game2048Screen), findsOneWidget);
+      expect(find.byType(GameDetailSheet), findsNothing);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('henüz hazır olmayan oyun "Yakında" ekranını açar', (
+      tester,
+    ) async {
+      await pumpApp(tester, home: const HomeScreen());
+
+      await tester.tap(find.byKey(const ValueKey(GameId.bird)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Oyna'));
+      await tester.pumpAndSettle();
       expect(find.byType(ComingSoonScreen), findsOneWidget);
-      expect(find.text('Yakında'), findsOneWidget);
 
       await tester.tap(find.text('Menüye Dön'));
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.byType(ComingSoonScreen), findsNothing);
     });
 
     testWidgets('tema düğmesi temayı değiştirir', (tester) async {
