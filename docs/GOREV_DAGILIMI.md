@@ -14,6 +14,9 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 
 ### Oyunlar
 - [ ] **2048** — `logic/game_2048_logic.dart` + `screens/game_2048_screen.dart` — `feature/rozerin-2048`
+  - [x] Mantık (#5)
+  - [x] Tahta: kaydırma, ok tuşları, taş animasyonları — `widgets/game_2048_board.dart`
+  - [ ] Ekran (ortak widget'lar bekleniyor)
 - [ ] **İngilizce Kelime** — `logic/english_logic.dart` + `data/words.dart` (100+ kelime) + ekran — `feature/rozerin-kelime`
 
 ### Testler
