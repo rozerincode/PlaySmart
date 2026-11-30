@@ -44,10 +44,20 @@ class StatsController extends ChangeNotifier {
   }
 
   /// Biten bir oturumu kaydeder; rekor kırıldıysa true döner (FG-6).
+  ///
+  /// [GameScore.gameId] tanınan bir [GameId] anahtarı değilse skor
+  /// kaydedilmez ve false döner; uygulama çökmez (FOG-4).
   Future<bool> record(GameScore score) async {
+    final id = GameId.fromKey(score.gameId);
+    if (id == null) {
+      debugPrint(
+        'StatsController.record: bilinmeyen oyun kimliği '
+        '"${score.gameId}", skor kaydedilmedi.',
+      );
+      return false;
+    }
     final isRecord = await _repository.saveScore(score);
-    final id = GameId.values.firstWhere((g) => g.key == score.gameId);
-    _stats[id] = await _repository.getStats(score.gameId);
+    _stats[id] = await _repository.getStats(id.key);
     notifyListeners();
     return isRecord;
   }

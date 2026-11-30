@@ -75,6 +75,17 @@ enum GameId {
   /// Oyuna özgü iki renkli gradyan.
   final List<Color> gradient;
 
+  /// [key] değerine karşılık gelen oyunu döner; bilinmeyen anahtarda null.
+  ///
+  /// Depodan ya da dışarıdan gelen anahtarlar için güvenli dönüşüm sağlar,
+  /// böylece tanınmayan bir değer uygulamayı çökertmez (FOG-4).
+  static GameId? fromKey(String key) {
+    for (final id in values) {
+      if (id.key == key) return id;
+    }
+    return null;
+  }
+
   /// Oyunun ana (koyu) rengi.
   Color get color => gradient.last;
 
