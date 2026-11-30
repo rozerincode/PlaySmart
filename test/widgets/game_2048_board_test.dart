@@ -89,11 +89,12 @@ void main() {
       expect(TilePalette.background(4096), TilePalette.beyond);
     });
 
-    test('açık taşlarda koyu yazı, diğerlerinde beyaz yazı', () {
+    test('2–8 taşlarında koyu yazı, 16 ve üzerinde beyaz; 2048 parlar', () {
       expect(TilePalette.foreground(2), TilePalette.darkText);
-      expect(TilePalette.foreground(8), TilePalette.lightText);
-      expect(TilePalette.glow(64), isNull);
-      expect(TilePalette.glow(128), isNotNull);
+      expect(TilePalette.foreground(8), TilePalette.darkText);
+      expect(TilePalette.foreground(16), TilePalette.lightText);
+      expect(TilePalette.glow(1024), isNull);
+      expect(TilePalette.glow(2048), isNotNull);
     });
   });
 
