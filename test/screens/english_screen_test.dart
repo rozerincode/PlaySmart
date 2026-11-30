@@ -235,6 +235,7 @@ void main() {
   ) async {
     final logic = EnglishLogic(random: Random(7));
     final repository = await _pumpScreen(tester, logic);
+    final wrongWord = logic.questions.first.word;
 
     for (var i = 0; i < 10; i++) {
       await _tapAnswer(tester, logic, correct: i != 0);
@@ -248,6 +249,11 @@ void main() {
     expect(find.text('${logic.score}'), findsOneWidget);
     expect(find.text('9/10'), findsOneWidget);
     expect(find.text('En uzun seri'), findsOneWidget);
+    // Yanlış bilinen kelime doğru karşılığıyla tekrar edilir.
+    expect(find.text('Tekrar et'), findsOneWidget);
+    expect(find.text(wrongWord.turkish), findsOneWidget);
+    expect(find.text(wrongWord.english), findsOneWidget);
+    expect(find.text('Hepsi doğru, harika! 🎉'), findsNothing);
     expect(repository.saved, hasLength(1));
     expect(repository.saved.single.gameId, GameId.english.key);
     expect(repository.saved.single.score, logic.score);
@@ -272,6 +278,8 @@ void main() {
     }
     await _waitGameOver(tester);
     expect(find.text('10/10'), findsOneWidget);
+    expect(find.text('Hepsi doğru, harika! 🎉'), findsOneWidget);
+    expect(find.text('Tekrar et'), findsNothing);
 
     await tester.tap(find.text('Ana Menü'));
     await tester.pump();
@@ -447,6 +455,29 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('çok yanlışta oyun sonu küçük ekranda taşmaz, liste kayar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final logic = EnglishLogic(random: Random(17));
+    await _pumpScreen(tester, logic, theme: AppTheme.dark);
+    for (var i = 0; i < 10; i++) {
+      await _tapAnswer(tester, logic, correct: false);
+      await _waitNext(tester);
+    }
+    await _waitGameOver(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('0/10'), findsOneWidget);
+    final last = find.text(logic.mistakes.last.english);
+    await tester.scrollUntilVisible(last, 100);
+    expect(last, findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -24,7 +24,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] **İngilizce Kelime** — `logic/english_logic.dart` + `data/words.dart` (100+ kelime) + ekran — `feature/rozerin-kelime`
   - [x] Mantık + 125 kelime + ortak `logic/combo_counter.dart` (FG-10)
   - [x] 12 sn soru süresi
-  - [x] Ekran: ilerleme çubuğu, süre çubuğu, combo rozeti, doğru/yanlış animasyonu, skor kaydı — `screens/english_screen.dart`
+  - [x] Ekran: ilerleme çubuğu, süre çubuğu, combo rozeti, doğru/yanlış animasyonu, skor kaydı, oyun sonunda yanlış kelimelerin tekrarı — `screens/english_screen.dart`
   - [x] Geri sayım, duraklat/devam, geri tuşu ve arka planda otomatik duraklatma, oyun sonu ekranı (FG-3…FG-6)
 
 ### Testler

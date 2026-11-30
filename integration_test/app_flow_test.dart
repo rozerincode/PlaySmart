@@ -110,6 +110,7 @@ void main() {
       expect(find.text('Yeni Rekor! 🎉'), findsOneWidget);
       expect(find.text('230'), findsOneWidget);
       expect(find.text('10/10'), findsOneWidget);
+      expect(find.text('Hepsi doğru, harika! 🎉'), findsOneWidget);
 
       await tester.tap(find.text('Ana Menü'));
       await tester.pumpAndSettle();

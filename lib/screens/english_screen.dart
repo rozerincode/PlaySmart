@@ -163,6 +163,7 @@ class _EnglishScreenState extends State<EnglishScreen>
           icon: Icons.local_fire_department_rounded,
         ),
       ],
+      details: _MistakesReview(mistakes: _logic.mistakes),
     );
     if (!mounted) return;
     switch (action) {
@@ -715,6 +716,68 @@ class _AnswerButton extends StatelessWidget {
         child: child,
       ),
       child: button,
+    );
+  }
+}
+
+/// Oyun sonu ekranında yanlış bilinen kelimelerin tekrarı.
+///
+/// Hepsi doğruysa tebrik mesajı gösterilir. Oyun sonu ekranı içeriği
+/// kaydırdığı için liste [Column] ile kurulur.
+class _MistakesReview extends StatelessWidget {
+  const _MistakesReview({required this.mistakes});
+
+  final List<WordPair> mistakes;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final gap = context.sp(16);
+    if (mistakes.isEmpty) {
+      return Text(
+        'Hepsi doğru, harika! 🎉',
+        textAlign: TextAlign.center,
+        style: theme.textTheme.titleLarge,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Tekrar et', style: theme.textTheme.titleLarge),
+        for (final word in mistakes) ...[
+          SizedBox(height: gap * 0.5),
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: gap,
+              vertical: gap * 0.75,
+            ),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(AppTheme.radiusM),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(word.turkish, style: theme.textTheme.titleMedium),
+                ),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                Expanded(
+                  child: Text(
+                    word.english,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: AppColors.success,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
