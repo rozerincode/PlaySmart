@@ -27,9 +27,9 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 
 ### Ortak altyapı
 - [ ] GitHub Actions CI: format, analyze, test, APK derleme (FOG-7) — `feature/alperen-ci`
-- [ ] `widgets/countdown_overlay.dart` — 3-2-1 geri sayım (FG-3) — `feature/alperen-ortak-widgetlar`
-- [ ] Duraklat/devam diyaloğu + arka planda otomatik duraklatma (FG-4, FG-5)
-- [ ] `widgets/game_over_dialog.dart` — skor, rekor, konfeti, Tekrar Oyna (FG-6)
+- [x] `widgets/countdown_overlay.dart` — 3-2-1 geri sayım (FG-3) — `feature/alperen-ortak-widgetlar`
+- [x] Duraklat/devam diyaloğu + arka planda otomatik duraklatma (FG-4, FG-5)
+- [x] `widgets/game_over_dialog.dart` — skor, rekor, konfeti, Tekrar Oyna (FG-6)
 
 ### Oyunlar
 - [ ] **Hızlı Matematik** — `logic/math_logic.dart` + ekran (zorluk seviyeleri, 3 can, combo) — `feature/alperen-matematik`
