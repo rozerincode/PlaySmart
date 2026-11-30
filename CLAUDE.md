@@ -107,6 +107,11 @@ test/
 - `theme/app_colors.dart`, `theme/app_theme.dart` — renkler yalnızca buradan okunur.
 - `core/responsive.dart` — `context.wp()`, `context.hp()`, `context.sp()` (FOG-1).
 - `test/helpers/fake_score_repository.dart` — testlerde kullanılacak sahte depo.
+- `screens/game_routes.dart` — menüden açılan oyun ekranları. Oyun bitince **yalnızca kendi
+  satırını** `ComingSoonScreen` yerine gerçek ekranla değiştir (ör. `GameId.math => const MathScreen(),`).
+- `test/helpers/pump_app.dart` — `pumpApp(tester, home: ...)` uygulamayı sahte depo ve telefon
+  boyutuyla (390x844) açar; widget testlerinde bunu kullanın.
+- `core/format.dart` — `Format.score(1250)` → `'1.250'` (skorlar her yerde böyle gösterilir).
 
 ## Ortam notları
 

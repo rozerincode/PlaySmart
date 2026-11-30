@@ -49,6 +49,23 @@ void main() {
       expect(stats.totalPlays, 3);
     });
 
+    test('record bilinmeyen oyun kimliğinde çökmez, kaydetmez', () async {
+      var notified = false;
+      stats.addListener(() => notified = true);
+
+      final unknown = GameScore(
+        gameId: 'olmayan-oyun',
+        score: 999,
+        playedAt: DateTime(2026, 11, 28),
+        durationSeconds: 10,
+      );
+
+      expect(await stats.record(unknown), isFalse);
+      expect(stats.totalPlays, 0);
+      expect(notified, isFalse);
+      expect((await repository.getStats('olmayan-oyun')).playCount, 0);
+    });
+
     test('resetAll tüm skorları sıfırlar', () async {
       await stats.record(_score(GameId.alien, 10));
       await stats.resetAll();
@@ -59,5 +76,13 @@ void main() {
   test('GameId anahtarları benzersizdir', () {
     final keys = GameId.values.map((g) => g.key).toSet();
     expect(keys.length, GameId.values.length);
+  });
+
+  test('GameId.fromKey tanınan anahtarı çözer, bilinmeyende null döner', () {
+    for (final id in GameId.values) {
+      expect(GameId.fromKey(id.key), id);
+    }
+    expect(GameId.fromKey('olmayan-oyun'), isNull);
+    expect(GameId.fromKey(''), isNull);
   });
 }
