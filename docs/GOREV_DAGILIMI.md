@@ -9,11 +9,16 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] Proje iskeleti, paketler, katı `analysis_options.yaml` — `feature/rozerin-altyapi`
 - [x] `models/game_score.dart`, `repository/score_repository.dart`, `repository/local_score_repository.dart`
 - [x] Tema: `theme/` (açık/koyu, Nunito, oyun renkleri) + tema geçişi ve kalıcılığı (FG-8)
-- [ ] Splash ekranı — `feature/rozerin-splash-menu`
-- [ ] Ana menü + `widgets/game_card.dart` (ad, simge, en yüksek skor — FG-1, FG-2)
+- [x] Splash ekranı — `feature/rozerin-splash-menu`
+- [x] Ana menü + `widgets/game_card.dart` (ad, simge, en yüksek skor — FG-1, FG-2)
+- [x] Ayarlar alt sayfası: tema modu, titreşim, skorları sıfırlama (Figma 8.4)
 
 ### Oyunlar
 - [ ] **2048** — `logic/game_2048_logic.dart` + `screens/game_2048_screen.dart` — `feature/rozerin-2048`
+  - [x] Mantık (#5)
+  - [x] Tahta: kaydırma, ok tuşları, taş animasyonları — `widgets/game_2048_board.dart`
+  - [x] Ekran: skor/rekor, geri al, yeni oyun, 2048 bildirimi, skor kaydı, titreşim — `screens/game_2048_screen.dart`
+  - [ ] Geri sayım / duraklatma / oyun sonu bağlantısı (Alperen'in ortak widget'ları bekleniyor)
 - [ ] **İngilizce Kelime** — `logic/english_logic.dart` + `data/words.dart` (100+ kelime) + ekran — `feature/rozerin-kelime`
   - [x] Mantık + 125 kelime + ortak `logic/combo_counter.dart` (FG-10)
   - [x] 12 sn soru süresi
@@ -21,7 +26,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
   - [ ] Geri sayım / duraklatma / oyun sonu bağlantısı (Alperen'in ortak widget'ları bekleniyor)
 
 ### Testler
-- [ ] `test/logic/game_2048_logic_test.dart`
+- [x] `test/logic/game_2048_logic_test.dart`
 - [x] `test/logic/english_logic_test.dart`
 
 ### Figma
@@ -30,7 +35,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 ## Bekir Alperen AYGÜN (`alperen1143`)
 
 ### Ortak altyapı
-- [ ] GitHub Actions CI: format, analyze, test, APK derleme (FOG-7) — `feature/alperen-ci`
+- [x] GitHub Actions CI: format, analyze, test, APK derleme (FOG-7) — `feature/alperen-ci`
 - [ ] `widgets/countdown_overlay.dart` — 3-2-1 geri sayım (FG-3) — `feature/alperen-ortak-widgetlar`
 - [ ] Duraklat/devam diyaloğu + arka planda otomatik duraklatma (FG-4, FG-5)
 - [ ] `widgets/game_over_dialog.dart` — skor, rekor, konfeti, Tekrar Oyna (FG-6)
@@ -49,7 +54,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 
 ## Ortak (birlikte)
 
-- [ ] Uygulama ikonu (`flutter_launcher_icons`)
+- [x] Uygulama ikonu (`flutter_launcher_icons`) + uygulama adı "PlaySmart" — kaynak: `tool/icon/generate_icon_test.dart`
 - [ ] Entegrasyon testi (`integration_test/`) — menüden oyun açma akışı
 - [ ] README: ekran görüntüleri, kurulum, mimari
 - [ ] Rapor: Figma linki, test çıktısı, ekran görüntüleri, karşılaşılan zorluklar, sonuç bölümleri

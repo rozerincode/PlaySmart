@@ -1,0 +1,91 @@
+# PlaySmart sürekli entegrasyon hattı (FOG-7).
+#
+# Her PR'da ve main'e her push'ta çalışır:
+#   1. kalite: dart format, flutter analyze (sıfır uyarı), flutter test + kapsam
+#   2. apk:    kalite işi geçerse sürüm APK'sı derlenir ve artifact olarak yüklenir
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Aynı dala art arda push yapılırsa eski çalışma iptal edilir.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Ekipte herkesin kullandığı sürüm (CLAUDE.md, pubspec.yaml).
+  FLUTTER_VERSION: '3.50.1'
+
+jobs:
+  quality:
+    name: Biçim · Analiz · Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Bağımlılıklar
+        run: flutter pub get
+
+      - name: Biçim kontrolü
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Statik analiz
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Testler
+        run: flutter test --coverage --reporter=expanded
+
+      - name: Kapsam raporu
+        if: always() && hashFiles('coverage/lcov.info') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          retention-days: 14
+
+  apk:
+    name: APK derleme
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Bağımlılıklar
+        run: flutter pub get
+
+      - name: Sürüm APK'sı
+        run: flutter build apk --release
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: playsmart-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
