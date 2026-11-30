@@ -88,7 +88,7 @@ void main() {
     ) async {
       await pumpApp(tester, home: const HomeScreen());
 
-      await tester.tap(find.byKey(const ValueKey(GameId.bird)));
+      await tester.tap(find.byKey(const ValueKey(GameId.alien)));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Oyna'));
       await tester.pumpAndSettle();
