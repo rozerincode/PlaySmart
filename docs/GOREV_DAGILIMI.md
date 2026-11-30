@@ -20,10 +20,12 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
   - [x] Ekran: skor/rekor, geri al, yeni oyun, 2048 bildirimi, skor kaydı, titreşim — `screens/game_2048_screen.dart`
   - [ ] Geri sayım / duraklatma / oyun sonu bağlantısı (Alperen'in ortak widget'ları bekleniyor)
 - [ ] **İngilizce Kelime** — `logic/english_logic.dart` + `data/words.dart` (100+ kelime) + ekran — `feature/rozerin-kelime`
+  - [x] Mantık + 125 kelime + ortak `logic/combo_counter.dart` (FG-10)
+  - [ ] Ekran (ortak widget'lar bekleniyor)
 
 ### Testler
 - [x] `test/logic/game_2048_logic_test.dart`
-- [ ] `test/logic/english_logic_test.dart`
+- [x] `test/logic/english_logic_test.dart`
 
 ### Figma
 - [ ] Tasarım sistemi (renk/yazı stilleri), splash, ana menü, 2048, İngilizce Kelime ekranları (açık + koyu)
