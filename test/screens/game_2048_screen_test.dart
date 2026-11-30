@@ -8,9 +8,13 @@ import 'package:playsmart/controllers/settings_controller.dart';
 import 'package:playsmart/controllers/stats_controller.dart';
 import 'package:playsmart/logic/game_2048_logic.dart';
 import 'package:playsmart/models/game_id.dart';
+import 'package:playsmart/models/game_score.dart';
 import 'package:playsmart/screens/game_2048_screen.dart';
 import 'package:playsmart/theme/app_theme.dart';
+import 'package:playsmart/widgets/countdown_overlay.dart';
 import 'package:playsmart/widgets/game_2048_board.dart';
+import 'package:playsmart/widgets/game_over_dialog.dart';
+import 'package:playsmart/widgets/pause_dialog.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -52,6 +56,8 @@ Future<_Harness> _pumpScreen(
   WidgetTester tester, {
   Game2048Logic? logic,
   bool haptics = true,
+  bool countdown = false,
+  bool pushed = false,
   ThemeData? theme,
 }) async {
   SharedPreferences.setMockInitialValues({'settings.haptics': haptics});
@@ -67,13 +73,58 @@ Future<_Harness> _pumpScreen(
       ],
       child: MaterialApp(
         theme: theme ?? AppTheme.light,
-        home: Game2048Screen(logic: logic),
+        // pushed: ekran bir "menü" sahnesinin üstüne açılır; böylece
+        // ekranın kendini kapatması (pop) test edilebilir.
+        home: pushed
+            ? _MenuStub(
+                screen: Game2048Screen(logic: logic, showCountdown: countdown),
+              )
+            : Game2048Screen(logic: logic, showCountdown: countdown),
       ),
     ),
   );
   await tester.runAsync(GoogleFonts.pendingFonts);
-  await tester.pumpAndSettle();
+  if (!countdown) await tester.pumpAndSettle();
   return _Harness(repository, settings, stats);
+}
+
+/// Geri sayımın tamamını (3-2-1-Başla!) geçirir.
+Future<void> _finishCountdown(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 4));
+  await tester.pumpAndSettle();
+}
+
+/// Oyun sonu beklemesini, skor sayacını ve konfetiyi geçirir.
+Future<void> _waitGameOver(WidgetTester tester) async {
+  await tester.pump(Game2048Screen.gameOverDelay);
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pump(const Duration(seconds: 5));
+}
+
+/// Açılınca [screen] ekranını üstüne push eden basit menü yerine geçen.
+class _MenuStub extends StatefulWidget {
+  const _MenuStub({required this.screen});
+
+  final Widget screen;
+
+  @override
+  State<_MenuStub> createState() => _MenuStubState();
+}
+
+class _MenuStubState extends State<_MenuStub> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) =>
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => widget.screen)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Text('menü'));
 }
 
 Future<void> _swipeLeft(WidgetTester tester) async {
@@ -156,28 +207,108 @@ void main() {
     expect(logic.grid[0], [2, 2, 0, 0]);
   });
 
-  testWidgets('hamle varken yeni oyun onay ister', (tester) async {
+  testWidgets('geri sayım bitene kadar tahta kaydırılamaz (FG-3)', (
+    tester,
+  ) async {
+    final logic = _simpleLogic();
+    await _pumpScreen(tester, logic: logic, countdown: true);
+    await tester.pump();
+
+    expect(find.text('3'), findsOneWidget);
+    await tester.drag(find.byType(Game2048Board), const Offset(-250, 0));
+    await tester.pump();
+    expect(logic.moves, 0);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.pause_rounded),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await _finishCountdown(tester);
+    expect(find.text(CountdownOverlay.startLabel), findsNothing);
+    await _swipeLeft(tester);
+    expect(logic.moves, 1);
+  });
+
+  testWidgets('duraklat → devam et: oyun kaldığı yerden sürer (FG-4)', (
+    tester,
+  ) async {
     final logic = _simpleLogic();
     await _pumpScreen(tester, logic: logic);
     await _swipeLeft(tester);
 
-    await tester.tap(find.byTooltip('Yeni oyun'));
+    await tester.tap(find.byTooltip('Duraklat'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Bu oyundaki ilerlemen kaybolacak. Emin misin?'),
-      findsOneWidget,
-    );
+    expect(find.text('Oyun Duraklatıldı'), findsOneWidget);
+    expect(find.text('Skorun: 4'), findsOneWidget);
+    expect(find.text(PauseDialog.backgroundNote), findsNothing);
 
-    await tester.tap(find.text('Vazgeç'));
+    await tester.tap(find.text('Devam Et'));
     await tester.pumpAndSettle();
+    expect(find.text('Oyun Duraklatıldı'), findsNothing);
     expect(logic.score, 4);
+    expect(logic.moves, 1);
+  });
 
-    await tester.tap(find.byTooltip('Yeni oyun'));
+  testWidgets('duraklat → yeniden başlat: tahta ve skor sıfırlanır', (
+    tester,
+  ) async {
+    final logic = _simpleLogic();
+    await _pumpScreen(tester, logic: logic);
+    await _swipeLeft(tester);
+
+    await tester.tap(find.byTooltip('Duraklat'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Yeni oyun'));
+    await tester.tap(find.text('Yeniden Başlat'));
     await tester.pumpAndSettle();
+
     expect(logic.score, 0);
     expect(logic.moves, 0);
+    expect(logic.tiles, hasLength(2));
+  });
+
+  testWidgets('duraklat → ana menüye dön: ekran kapanır, skor kaydedilmez', (
+    tester,
+  ) async {
+    final h = await _pumpScreen(tester, logic: _simpleLogic(), pushed: true);
+    await tester.tap(find.byTooltip('Duraklat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ana Menüye Dön'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Game2048Screen), findsNothing);
+    expect(find.text('menü'), findsOneWidget);
+    expect(h.repository.saved, isEmpty);
+  });
+
+  testWidgets('geri tuşu oyunu kapatmaz, duraklatır', (tester) async {
+    await _pumpScreen(tester, logic: _simpleLogic(), pushed: true);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Game2048Screen), findsOneWidget);
+    expect(find.text('Oyun Duraklatıldı'), findsOneWidget);
+  });
+
+  testWidgets('uygulama arka plana alınınca oyun duraklar (FG-5)', (
+    tester,
+  ) async {
+    await _pumpScreen(tester, logic: _simpleLogic());
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    // Tek bir pencere açılır ve arka plan notu görünür.
+    expect(find.text('Oyun Duraklatıldı'), findsOneWidget);
+    expect(find.text(PauseDialog.backgroundNote), findsOneWidget);
   });
 
   testWidgets('2048 taşında bildirim gösterilir ve oyun sürer', (tester) async {
@@ -191,13 +322,17 @@ void main() {
     expect(logic.hasWon, isTrue);
   });
 
-  testWidgets('hamle kalmayınca skor bir kez kaydedilir, tekrar oynanabilir', (
+  testWidgets('hamle kalmayınca skor bir kez kaydedilir, oyun sonu açılır', (
     tester,
   ) async {
     final logic = _lastMoveLogic();
     final h = await _pumpScreen(tester, logic: logic);
 
-    await _swipeLeft(tester);
+    // pumpAndSettle kullanılmaz: oyun sonu beklemesini de geçip konfetide
+    // takılırdı.
+    await tester.drag(find.byType(Game2048Board), const Offset(-250, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(logic.isGameOver(), isTrue);
     expect(find.text('Hamle kalmadı'), findsOneWidget);
@@ -208,14 +343,50 @@ void main() {
 
     // Oyun bitince girdi kapalı, ikinci kayıt oluşmaz.
     await tester.drag(find.byType(Game2048Board), const Offset(0, 250));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(h.repository.saved, hasLength(1));
+
+    // Kısa beklemeden sonra oyun sonu ekranı: ilk skor = ilk rekor.
+    expect(find.byType(GameOverDialog), findsNothing);
+    await _waitGameOver(tester);
+    expect(find.text('Yeni Rekor! 🎉'), findsOneWidget);
+    expect(find.text('İlk rekorun!'), findsOneWidget);
+    expect(find.text('En büyük taş'), findsOneWidget);
+    expect(find.text('1.024'), findsOneWidget);
 
     await tester.tap(find.text('Tekrar Oyna'));
     await tester.pumpAndSettle();
+    expect(find.byType(GameOverDialog), findsNothing);
     expect(find.text('Hamle kalmadı'), findsNothing);
     expect(logic.score, 0);
     expect(logic.tiles, hasLength(2));
+    expect(h.repository.saved, hasLength(1));
+  });
+
+  testWidgets('rekor kırılmazsa "Oyun Bitti"; Ana Menü ekranı kapatır', (
+    tester,
+  ) async {
+    final logic = _lastMoveLogic();
+    final h = await _pumpScreen(tester, logic: logic, pushed: true);
+    await h.stats.record(
+      GameScore(
+        gameId: GameId.game2048.key,
+        score: 500,
+        playedAt: DateTime(2026),
+        durationSeconds: 60,
+      ),
+    );
+
+    await _swipeLeft(tester);
+    await _waitGameOver(tester);
+
+    expect(find.text('Oyun Bitti'), findsOneWidget);
+    expect(find.text('Rekor: 500'), findsOneWidget);
+
+    await tester.tap(find.text('Ana Menü'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Game2048Screen), findsNothing);
+    expect(find.text('menü'), findsOneWidget);
   });
 
   testWidgets('koyu temada küçük ekranda taşma olmadan çizilir', (

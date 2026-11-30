@@ -74,7 +74,11 @@ void main() {
       expect(find.byType(Game2048Screen), findsOneWidget);
       expect(find.byType(GameDetailSheet), findsNothing);
 
+      // Geri sayım bitti, oyun sürüyor: geri tuşu önce duraklatır.
       await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Oyun Duraklatıldı'), findsOneWidget);
+      await tester.tap(find.text('Ana Menüye Dön'));
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
     });

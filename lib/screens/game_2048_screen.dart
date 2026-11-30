@@ -6,55 +6,88 @@ import 'package:provider/provider.dart';
 
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
+import '../core/auto_pause.dart';
+import '../core/format.dart';
 import '../core/responsive.dart';
 import '../logic/game_2048_logic.dart';
 import '../models/game_id.dart';
 import '../models/game_score.dart';
 import '../theme/app_theme.dart';
+import '../widgets/countdown_overlay.dart';
 import '../widgets/game_2048_board.dart';
+import '../widgets/game_over_dialog.dart';
+import '../widgets/pause_dialog.dart';
 
-/// 2048 oyun ekranı (rapor §5.1).
+//// 2048 oyun ekranı (rapor §5.1).
 ///
 /// Ekran yalnızca arayüzü kurar; kurallar [Game2048Logic] içindedir.
-/// Skor/rekor kartları, geri alma ve yeni oyun düğmeleri, kazanma bildirimi
-/// ve hamle kalmadığında skor kaydı burada yönetilir.
+/// Oyun akışı ortak bileşenlerle yönetilir: başta 3-2-1 geri sayım (FG-3),
+/// duraklat/devam penceresi (FG-4), uygulama arka plana alınınca otomatik
+/// duraklatma (FG-5) ve hamle kalmayınca skor kaydı + oyun sonu ekranı (FG-6).
 class Game2048Screen extends StatefulWidget {
   /// Yeni bir 2048 ekranı oluşturur.
   ///
   /// [logic] verilmezse yeni bir oyun başlatılır; testlerde belirli bir
   /// tahta durumu vermek için kullanılır. Verilen mantık nesnesinin ömrünü
-  /// çağıran yönetir.
-  const Game2048Screen({super.key, this.logic});
+  /// çağıran yönetir. [showCountdown] false ise oyun geri sayımsız başlar
+  /// (testlerde kullanılır).
+  const Game2048Screen({super.key, this.logic, this.showCountdown = true});
 
   /// Dışarıdan verilen oyun mantığı (opsiyonel).
   final Game2048Logic? logic;
+
+  /// Oyun (ve her yeniden başlatma) öncesi geri sayım gösterilsin mi.
+  final bool showCountdown;
+
+  /// Son hamleden sonra oyun sonu ekranı açılmadan önceki bekleme; oyuncu
+  /// tahtanın son hâlini görebilsin diye.
+  static const Duration gameOverDelay = Duration(milliseconds: 900);
 
   @override
   State<Game2048Screen> createState() => _Game2048ScreenState();
 }
 
-class _Game2048ScreenState extends State<Game2048Screen> {
+class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
   late final Game2048Logic _logic = widget.logic ?? Game2048Logic();
-  final Stopwatch _stopwatch = Stopwatch()..start();
+  final Stopwatch _stopwatch = Stopwatch();
+  late bool _counting = widget.showCountdown;
+  bool _paused = false;
   int _lastGain = 0;
   int _gainKey = 0;
   bool _recorded = false;
   bool _winShown = false;
+  Timer? _gameOverTimer;
 
   bool get _isOver => _logic.isGameOver();
+
+  /// Oyuncu şu an hamle yapabiliyor mu (geri sayım, duraklatma ya da oyun
+  /// sonu değil).
+  bool get _isPlaying => !_counting && !_paused && !_isOver;
 
   @override
   void initState() {
     super.initState();
     _logic.addListener(_onLogicChanged);
+    if (!_counting) _stopwatch.start();
   }
 
   @override
   void dispose() {
+    _gameOverTimer?.cancel();
     _logic.removeListener(_onLogicChanged);
     if (widget.logic == null) _logic.dispose();
     _stopwatch.stop();
     super.dispose();
+  }
+
+  @override
+  void onAppBackgrounded() {
+    if (_isPlaying) unawaited(_pause(fromBackground: true));
+  }
+
+  void _onCountdownFinished() {
+    _stopwatch.start();
+    setState(() => _counting = false);
   }
 
   void _onLogicChanged() {
@@ -68,18 +101,57 @@ class _Game2048ScreenState extends State<Game2048Screen> {
     if (_isOver && !_recorded) {
       _recorded = true;
       _stopwatch.stop();
-      unawaited(
-        context.read<StatsController>().record(
-          GameScore(
-            gameId: GameId.game2048.key,
-            score: _logic.score,
-            playedAt: DateTime.now(),
-            durationSeconds: _stopwatch.elapsed.inSeconds,
-          ),
-        ),
-      );
+      unawaited(_finish());
     }
     setState(() {});
+  }
+
+  /// Skoru kaydeder ve kısa bir beklemeden sonra oyun sonu ekranını açar.
+  Future<void> _finish() async {
+    final stats = context.read<StatsController>();
+    final previousBest = stats.statsFor(GameId.game2048).highScore;
+    final isNewRecord = await stats.record(
+      GameScore(
+        gameId: GameId.game2048.key,
+        score: _logic.score,
+        playedAt: DateTime.now(),
+        durationSeconds: _stopwatch.elapsed.inSeconds,
+      ),
+    );
+    if (!mounted) return;
+    _gameOverTimer = Timer(
+      Game2048Screen.gameOverDelay,
+      () => unawaited(_showGameOver(previousBest, isNewRecord)),
+    );
+  }
+
+  Future<void> _showGameOver(int previousBest, bool isNewRecord) async {
+    final action = await showGameOverDialog(
+      context,
+      game: GameId.game2048,
+      score: _logic.score,
+      previousBest: previousBest,
+      isNewRecord: isNewRecord,
+      stats: [
+        GameOverStat(
+          label: 'En büyük taş',
+          value: Format.score(_logic.highestTile),
+          icon: Icons.star_rounded,
+        ),
+        GameOverStat(
+          label: 'Hamle',
+          value: Format.score(_logic.moves),
+          icon: Icons.swipe_rounded,
+        ),
+      ],
+    );
+    if (!mounted) return;
+    switch (action) {
+      case GameOverAction.playAgain:
+        _restart();
+      case GameOverAction.home:
+        Navigator.of(context).pop();
+    }
   }
 
   void _onMoved({required bool merged}) {
@@ -93,37 +165,37 @@ class _Game2048ScreenState extends State<Game2048Screen> {
     }
   }
 
-  Future<void> _confirmRestart() async {
-    if (_logic.moves > 0 && !_isOver) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Yeni oyun'),
-          content: const Text('Bu oyundaki ilerlemen kaybolacak. Emin misin?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Vazgeç'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Yeni oyun'),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
+  /// Oyunu durdurur ve duraklatma penceresindeki seçimi uygular (FG-4, FG-5).
+  Future<void> _pause({bool fromBackground = false}) async {
+    if (!_isPlaying) return;
+    _stopwatch.stop();
+    setState(() => _paused = true);
+    final action = await showPauseDialog(
+      context,
+      game: GameId.game2048,
+      score: _logic.score,
+      fromBackground: fromBackground,
+    );
+    if (!mounted) return;
+    setState(() => _paused = false);
+    switch (action) {
+      case PauseAction.resume:
+        _stopwatch.start();
+      case PauseAction.restart:
+        _restart();
+      case PauseAction.exit:
+        Navigator.of(context).pop();
     }
-    _restart();
   }
 
   void _restart() {
+    _gameOverTimer?.cancel();
     _recorded = false;
     _winShown = false;
     _lastGain = 0;
-    _stopwatch
-      ..reset()
-      ..start();
+    _counting = widget.showCountdown;
+    _stopwatch.reset();
+    if (!_counting) _stopwatch.start();
     _logic.restart();
   }
 
@@ -135,19 +207,19 @@ class _Game2048ScreenState extends State<Game2048Screen> {
         : _logic.score;
     final gap = context.sp(16);
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: const Text('2048'),
         actions: [
           IconButton(
             tooltip: 'Geri al',
             icon: const Icon(Icons.undo_rounded),
-            onPressed: _logic.canUndo && !_isOver ? _logic.undo : null,
+            onPressed: _logic.canUndo && _isPlaying ? _logic.undo : null,
           ),
           IconButton(
-            tooltip: 'Yeni oyun',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _confirmRestart,
+            tooltip: 'Duraklat',
+            icon: const Icon(Icons.pause_rounded),
+            onPressed: _isPlaying ? _pause : null,
           ),
         ],
       ),
@@ -189,22 +261,17 @@ class _Game2048ScreenState extends State<Game2048Screen> {
                           children: [
                             SizedBox.square(
                               dimension: side,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Game2048Board(
-                                    logic: _logic,
-                                    enabled: !_isOver,
-                                    onMoved: _onMoved,
-                                  ),
-                                  if (_isOver)
-                                    _NoMovesOverlay(onRestart: _restart),
-                                ],
+                              child: Game2048Board(
+                                logic: _logic,
+                                enabled: _isPlaying,
+                                onMoved: _onMoved,
                               ),
                             ),
                             SizedBox(height: gap),
                             Text(
-                              'Taşları kaydırmak için ekranı sürükle',
+                              _isOver
+                                  ? 'Hamle kalmadı'
+                                  : 'Taşları kaydırmak için ekranı sürükle',
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
@@ -226,10 +293,30 @@ class _Game2048ScreenState extends State<Game2048Screen> {
         ),
       ),
     );
+
+    return PopScope(
+      // Oyun sürerken geri tuşu oyunu kapatmak yerine duraklatır.
+      canPop: !_isPlaying,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_pause());
+      },
+      child: Stack(
+        children: [
+          scaffold,
+          if (_counting)
+            Positioned.fill(
+              child: CountdownOverlay(
+                color: GameId.game2048.color,
+                onFinished: _onCountdownFinished,
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
-/// "SKOR" / "REKOR" kartı; skor artınca üstünde "+N" yükselir.
+// "SKOR" / "REKOR" kartı; skor artınca üstünde "+N" yükselir.
 class _ScoreCard extends StatelessWidget {
   const _ScoreCard({
     required this.label,
@@ -313,34 +400,4 @@ class _FloatingGain extends StatelessWidget {
           ?.copyWith(color: GameId.game2048.color, fontWeight: FontWeight.w900),
     ),
   );
-}
-
-/// Hamle kalmadığında tahtanın üstünde beliren katman.
-class _NoMovesOverlay extends StatelessWidget {
-  const _NoMovesOverlay({required this.onRestart});
-
-  final VoidCallback onRestart;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(AppTheme.radiusL),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text('Hamle kalmadı', style: theme.textTheme.headlineMedium),
-          SizedBox(height: context.sp(16)),
-          FilledButton.icon(
-            onPressed: onRestart,
-            icon: const Icon(Icons.replay_rounded),
-            label: const Text('Tekrar Oyna'),
-          ),
-        ],
-      ),
-    );
-  }
 }
