@@ -625,6 +625,9 @@ enum _AlienKind {
     ],
   };
 
+  /// Elle çizilmiş görselin asset yolu (bkz. `tool/illustrations/README.md`).
+  String get asset => 'assets/images/alien/$name.webp';
+
   /// Halka ve parçacıklarda kullanılan ana renk.
   Color get glow => switch (this) {
     blob => AppColors.bird.first,
@@ -698,8 +701,28 @@ class _AlienSpriteState extends State<_AlienSprite> {
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
+                          // Hareketli arka planda seçilsin diye koyu bir zemin.
                           Positioned.fill(
-                            child: CustomPaint(painter: _AlienPainter(kind)),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: RadialGradient(
+                                  colors: [
+                                    kind.glow.withValues(alpha: 0.35),
+                                    AppColors.darkBackground.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Görsel zeminden biraz taşar; uzaylı halkayı doldurur.
+                          Positioned.fill(
+                            child: Transform.scale(
+                              scale: 1.25,
+                              child: Image.asset(kind.asset),
+                            ),
                           ),
                           if (kind == _AlienKind.golden)
                             Positioned(
@@ -793,176 +816,6 @@ class _LifeRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_LifeRingPainter old) =>
       old.life != life || old.color != color;
-}
-
-/// Uzaylı karakterlerini vektörel olarak çizer (dış görsel dosyası gerekmez).
-class _AlienPainter extends CustomPainter {
-  _AlienPainter(this.kind, {this.opacity = 1});
-
-  final _AlienKind kind;
-  final double opacity;
-
-  Color _c(Color color) => color.withValues(alpha: color.a * opacity);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final colors = kind.colors;
-    final body = kind == _AlienKind.blob
-        ? _blobBody(w, h)
-        : (Path()
-            ..addOval(Rect.fromLTWH(w * 0.12, h * 0.24, w * 0.76, h * 0.68)));
-    final bounds = body.getBounds();
-
-    // Arkadaki yumuşak parıltı.
-    canvas.drawPath(
-      body,
-      Paint()
-        ..color = _c(kind.glow.withValues(alpha: 0.55))
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.08),
-    );
-
-    if (kind != _AlienKind.blob) _antennae(canvas, w, h);
-
-    canvas.drawPath(
-      body,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [for (final c in colors) _c(c)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ).createShader(bounds),
-    );
-    // Üstte parlak yansıma.
-    canvas.drawOval(
-      Rect.fromLTWH(
-        bounds.left + bounds.width * 0.18,
-        bounds.top + bounds.height * 0.06,
-        bounds.width * 0.32,
-        bounds.height * 0.14,
-      ),
-      Paint()..color = _c(Colors.white.withValues(alpha: 0.35)),
-    );
-    canvas.drawPath(
-      body,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.025
-        ..color = _c(Colors.white.withValues(alpha: 0.45)),
-    );
-
-    if (kind == _AlienKind.blob) {
-      _eye(canvas, Offset(w * 0.5, h * 0.44), w * 0.19);
-      _smile(canvas, Offset(w * 0.5, h * 0.66), w * 0.13);
-    } else {
-      _eye(canvas, Offset(w * 0.37, h * 0.52), w * 0.11);
-      _eye(canvas, Offset(w * 0.63, h * 0.52), w * 0.11);
-      final cheek = Paint()
-        ..color = _c(AppColors.math.first.withValues(alpha: 0.45));
-      canvas
-        ..drawCircle(Offset(w * 0.25, h * 0.66), w * 0.05, cheek)
-        ..drawCircle(Offset(w * 0.75, h * 0.66), w * 0.05, cheek);
-      _smile(canvas, Offset(w * 0.5, h * 0.7), w * 0.09);
-    }
-    if (kind == _AlienKind.golden) {
-      _sparkle(canvas, Offset(w * 0.1, h * 0.3), w * 0.09);
-      _sparkle(canvas, Offset(w * 0.9, h * 0.82), w * 0.07);
-    }
-  }
-
-  /// Altı dalgalı, üç ayaklı yumuşak gövde.
-  Path _blobBody(double w, double h) {
-    final top = h * 0.1;
-    final bottom = h * 0.9;
-    final left = w * 0.1;
-    final right = w * 0.9;
-    return Path()
-      ..moveTo(left, h * 0.5)
-      ..cubicTo(left, top, right, top, right, h * 0.5)
-      ..lineTo(right, bottom - h * 0.06)
-      ..quadraticBezierTo(
-        w * 0.77,
-        bottom + h * 0.04,
-        w * 0.7,
-        bottom - h * 0.06,
-      )
-      ..quadraticBezierTo(
-        w * 0.6,
-        bottom + h * 0.04,
-        w * 0.5,
-        bottom - h * 0.06,
-      )
-      ..quadraticBezierTo(
-        w * 0.4,
-        bottom + h * 0.04,
-        w * 0.3,
-        bottom - h * 0.06,
-      )
-      ..quadraticBezierTo(w * 0.23, bottom + h * 0.04, left, bottom - h * 0.06)
-      ..close();
-  }
-
-  void _antennae(Canvas canvas, double w, double h) {
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.035
-      ..strokeCap = StrokeCap.round
-      ..color = _c(kind.colors.last);
-    final tip = Paint()..color = _c(AppColors.accent);
-    for (final side in [-1.0, 1.0]) {
-      final base = Offset(w * (0.5 + side * 0.14), h * 0.3);
-      final end = Offset(w * (0.5 + side * 0.27), h * 0.07);
-      canvas
-        ..drawLine(base, end, line)
-        ..drawCircle(end, w * 0.06, tip);
-    }
-  }
-
-  void _eye(Canvas canvas, Offset center, double r) {
-    canvas
-      ..drawCircle(center, r, Paint()..color = _c(Colors.white))
-      ..drawCircle(
-        center + Offset(r * 0.12, r * 0.12),
-        r * 0.55,
-        Paint()..color = _c(AppColors.brandDeep),
-      )
-      ..drawCircle(
-        center + Offset(-r * 0.1, -r * 0.15),
-        r * 0.2,
-        Paint()..color = _c(Colors.white),
-      );
-  }
-
-  void _smile(Canvas canvas, Offset center, double r) {
-    canvas.drawArc(
-      Rect.fromCircle(center: center - Offset(0, r * 0.6), radius: r),
-      math.pi * 0.2,
-      math.pi * 0.6,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.28
-        ..strokeCap = StrokeCap.round
-        ..color = _c(AppColors.brandDeep),
-    );
-  }
-
-  /// Dört köşeli parıltı yıldızı.
-  void _sparkle(Canvas canvas, Offset c, double r) {
-    final path = Path()
-      ..moveTo(c.dx, c.dy - r)
-      ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
-      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
-      ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
-      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
-      ..close();
-    canvas.drawPath(path, Paint()..color = _c(Colors.white));
-  }
-
-  @override
-  bool shouldRepaint(_AlienPainter old) =>
-      old.kind != kind || old.opacity != opacity;
 }
 
 // -------------------------------------------------------------- Efektler --
@@ -1116,10 +969,11 @@ class _EscapeEffect extends StatelessWidget {
                 offset: Offset(0, -side * 0.3 * Curves.easeIn.transform(t)),
                 child: SizedBox.square(
                   dimension: ghost * 0.8,
-                  child: CustomPaint(
-                    painter: _AlienPainter(
-                      _AlienKind.of(alien),
-                      opacity: 0.6 * (1 - t),
+                  child: Opacity(
+                    opacity: 0.6 * (1 - t),
+                    child: Image.asset(
+                      _AlienKind.of(alien).asset,
+                      fit: BoxFit.contain,
                     ),
                   ),
                 ),
@@ -1184,10 +1038,11 @@ class _MissFlash extends StatelessWidget {
 
 // --------------------------------------------------------- Arka plan --
 
-/// Derin uzay arka planı: gradyan, soluk mor bulutsu ve göz kırpan yıldızlar.
+/// Derin uzay arka planı: elle çizilmiş uzay illüstrasyonu ve üstünde göz
+/// kırpan yıldızlar.
 ///
 /// Yıldızlar oyun zamanına bağlı kıpırdar; oyun durunca onlar da durur.
-/// Açık temada biraz daha aydınlık bir gradyan kullanılır (Figma §7).
+/// Açık temada illüstrasyonun üstündeki karartma hafifler (Figma §7).
 class _SpaceBackground extends StatelessWidget {
   const _SpaceBackground({required this.logic, required this.light});
 
@@ -1196,20 +1051,23 @@ class _SpaceBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final top = light
-        ? Color.lerp(AppColors.brandDeep, GameId.alien.color, 0.12)!
-        : AppColors.brandDeep;
-    final bottom = light ? AppColors.brandDeep : AppColors.darkBackground;
+    // Yazıların ve uzaylıların okunması için illüstrasyon hafifçe karartılır.
+    final scrim = AppColors.darkBackground.withValues(alpha: light ? 0.3 : 0.5);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [top, bottom],
-        ),
-      ),
-      child: RepaintBoundary(
-        child: CustomPaint(painter: _StarfieldPainter(logic)),
+      decoration: const BoxDecoration(color: AppColors.brandDeep),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/alien/space.webp',
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+          ),
+          ColoredBox(color: scrim),
+          RepaintBoundary(
+            child: CustomPaint(painter: _StarfieldPainter(logic)),
+          ),
+        ],
       ),
     );
   }
@@ -1236,28 +1094,6 @@ class _StarfieldPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Bulutsular.
-    void nebula(Offset center, double radius, Color color) {
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
-              .createShader(Rect.fromCircle(center: center, radius: radius)),
-      );
-    }
-
-    nebula(
-      Offset(size.width * 0.85, size.height * 0.22),
-      size.width * 0.7,
-      GameId.alien.color.withValues(alpha: 0.28),
-    );
-    nebula(
-      Offset(size.width * 0.1, size.height * 0.8),
-      size.width * 0.6,
-      AppColors.alien.first.withValues(alpha: 0.14),
-    );
-
     final time = logic.now;
     final unit = size.shortestSide / 390;
     final paint = Paint();

@@ -29,6 +29,7 @@ import 'package:playsmart/screens/english_screen.dart';
 import 'package:playsmart/screens/game_2048_screen.dart';
 import 'package:playsmart/screens/home_screen.dart';
 import 'package:playsmart/screens/math_screen.dart';
+import 'package:playsmart/widgets/bird_sprites.dart';
 import 'package:playsmart/widgets/game_detail_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,6 +45,15 @@ const Map<GameId, (int, int)> _sampleStats = {
   GameId.bird: (640, 5),
   GameId.alien: (420, 6),
 };
+
+/// Önceden yüklenen bütün illüstrasyonlar.
+final List<String> _illustrations = [
+  for (final game in GameId.values) game.illustration,
+  BirdSprites.backdrop(dark: false),
+  BirdSprites.backdrop(dark: true),
+  for (final kind in ['blob', 'antenna', 'golden', 'space'])
+    'assets/images/alien/$kind.webp',
+];
 
 /// FontManifest'teki bütün fontları (Nunito + Material simgeleri) yükler;
 /// aksi halde test ortamında simgeler kutu olarak çizilir.
@@ -91,13 +101,13 @@ Future<void> _pump(
     ),
   );
   await tester.runAsync(GoogleFonts.pendingFonts);
-  // Menü illüstrasyonları test ortamında kendiliğinden çözülmez; önceden
-  // yüklenir ki görüntüde boş kart çıkmasın.
+  // İllüstrasyonlar test ortamında kendiliğinden çözülmez; önceden yüklenir
+  // ki görüntüde boş kart ya da boş sahne çıkmasın.
   final context = tester.element(find.byType(PlaySmartApp));
   await tester.runAsync(
     () => Future.wait([
-      for (final game in GameId.values)
-        precacheImage(AssetImage(game.illustration), context),
+      for (final path in _illustrations)
+        precacheImage(AssetImage(path), context),
     ]),
   );
   await tester.pump();
@@ -175,9 +185,11 @@ void main() {
     testWidgets('Kuş Oyunu ($suffix)', (tester) async {
       final logic = BirdLogic();
       addTearDown(logic.dispose);
+      final sprites = await tester.runAsync(() => BirdSprites.load(rootBundle));
+      addTearDown(sprites!.dispose);
       await _pump(
         tester,
-        home: BirdScreen(logic: logic, showCountdown: false),
+        home: BirdScreen(logic: logic, showCountdown: false, sprites: sprites),
         theme: theme,
       );
       await _advance(tester, const Duration(seconds: 4));
