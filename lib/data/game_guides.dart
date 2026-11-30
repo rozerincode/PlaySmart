@@ -12,8 +12,8 @@ const Map<GameId, List<String>> gameRules = {
     'Boş hücre ve birleşecek komşu kalmayınca oyun biter.',
   ],
   GameId.math: [
-    'Her soruda dört şıktan doğru sonucu seç.',
-    'Her soru için 10 saniyen var.',
+    'Her soruda dört şıktan doğru sonucu seç; zor seviyede bölme de var.',
+    'Her soru için 10 saniyen var; ne kadar hızlıysan o kadar puan.',
     'Yanlış cevap ya da süre dolması bir can götürür; 3 canın var.',
     'Art arda doğrular x2, x3 puan çarpanı kazandırır.',
   ],

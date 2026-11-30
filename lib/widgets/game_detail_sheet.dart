@@ -5,6 +5,7 @@ import '../controllers/stats_controller.dart';
 import '../core/format.dart';
 import '../core/responsive.dart';
 import '../data/game_guides.dart';
+import '../logic/math_logic.dart';
 import '../models/game_id.dart';
 import '../models/word_pair.dart';
 import '../screens/game_routes.dart';
@@ -12,8 +13,8 @@ import '../theme/app_theme.dart';
 
 /// [game] için detay alt sayfasını açar (Figma 2.1).
 ///
-/// Sayfada oyunun rekoru, oynanma sayısı, kuralları ve (İngilizce Kelime
-/// için) kategori seçimi bulunur. "Oyna" düğmesi sayfayı kapatıp oyunu açar.
+/// Sayfada oyunun rekoru, oynanma sayısı, kuralları, (İngilizce Kelime
+/// için) kategori seçimi ve (Hızlı Matematik için) zorluk seçimi bulunur. "Oyna" düğmesi sayfayı kapatıp oyunu açar.
 Future<void> showGameDetailSheet(BuildContext context, GameId game) =>
     showModalBottomSheet<void>(
       context: context,
@@ -37,9 +38,14 @@ class _GameDetailSheetState extends State<GameDetailSheet> {
   /// İngilizce Kelime için seçili kategori; null = karışık.
   WordCategory? _category;
 
+  /// Hızlı Matematik için seçili zorluk.
+  MathDifficulty _difficulty = MathDifficulty.medium;
+
   void _play() {
     final navigator = Navigator.of(context)..pop();
-    navigator.push(gameRoute(widget.game, category: _category));
+    navigator.push(
+      gameRoute(widget.game, category: _category, difficulty: _difficulty),
+    );
   }
 
   @override
@@ -151,6 +157,31 @@ class _GameDetailSheetState extends State<GameDetailSheet> {
                         ),
                       ),
                   ],
+                ),
+              ),
+            ],
+            if (game == GameId.math) ...[
+              SizedBox(height: gap * 0.5),
+              Text('Zorluk', style: theme.textTheme.titleMedium),
+              SizedBox(height: gap * 0.5),
+              Wrap(
+                spacing: gap * 0.5,
+                children: [
+                  for (final difficulty in MathDifficulty.values)
+                    ChoiceChip(
+                      label: Text(difficulty.label),
+                      selected: _difficulty == difficulty,
+                      selectedColor: game.color.withValues(alpha: 0.2),
+                      onSelected: (_) =>
+                          setState(() => _difficulty = difficulty),
+                    ),
+                ],
+              ),
+              SizedBox(height: gap * 0.25),
+              Text(
+                _difficulty.description,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
