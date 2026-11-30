@@ -13,6 +13,7 @@ void main() {
     int previousBest = 1480,
     bool isNewRecord = false,
     List<GameOverStat> stats = const [],
+    Widget? details,
     bool dark = false,
   }) async {
     final results = <GameOverAction>[];
@@ -26,6 +27,7 @@ void main() {
           previousBest: previousBest,
           isNewRecord: isNewRecord,
           stats: stats,
+          details: details,
         ),
         onResult: results.add,
       ),
@@ -118,6 +120,27 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ek içerik istatistiklerin altında gösterilir', (tester) async {
+    await openDialog(
+      tester,
+      stats: const [GameOverStat(label: 'Doğru', value: '7/10')],
+      details: Column(
+        children: [for (var i = 0; i < 12; i++) Text('satır $i')],
+      ),
+    );
+
+    expect(find.text('satır 0'), findsOneWidget);
+    final statY = tester.getTopLeft(find.text('7/10')).dy;
+    final detailY = tester.getTopLeft(find.text('satır 0')).dy;
+    expect(detailY, greaterThan(statY));
+
+    // Uzun içerik taşmaz, kaydırılarak sona ulaşılır; düğmeler hep görünür.
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.text('satır 11'), 100);
+    expect(find.text('satır 11'), findsOneWidget);
+    expect(find.text('Tekrar Oyna'), findsOneWidget);
   });
 
   testWidgets('"Tekrar Oyna" playAgain döner', (tester) async {
