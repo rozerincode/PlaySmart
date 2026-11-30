@@ -50,7 +50,13 @@ abstract final class AppTheme {
         );
 
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-    final textTheme = GoogleFonts.nunitoTextTheme(base.textTheme)
+    // ThemeData.textTheme yazı boyutu içermez (boyutlar Theme.of sırasında
+    // eklenir). Bileşen temalarına (AppBar, butonlar) verilen stiller boyutsuz
+    // kalıp 14 px'e düşmesin diye M3 ölçüleri burada açıkça birleştirilir.
+    // Ölçülerdeki kalınlıklar (w500) alınmaz: Nunito-Medium gömülü değildir.
+    final sized = _withoutWeights(Typography.englishLike2021)
+        .merge(base.textTheme);
+    final textTheme = GoogleFonts.nunitoTextTheme(sized)
         .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
 
     TextStyle? weight(TextStyle? style, FontWeight w) =>
@@ -114,6 +120,37 @@ abstract final class AppTheme {
           ),
         ),
       ),
+    );
+  }
+
+  /// [theme] içindeki tüm stillerin kalınlığını kaldırır.
+  static TextTheme _withoutWeights(TextTheme theme) {
+    TextStyle? strip(TextStyle? style) => style == null
+        ? null
+        : TextStyle(
+            inherit: style.inherit,
+            fontSize: style.fontSize,
+            height: style.height,
+            letterSpacing: style.letterSpacing,
+            textBaseline: style.textBaseline,
+            leadingDistribution: style.leadingDistribution,
+          );
+    return TextTheme(
+      displayLarge: strip(theme.displayLarge),
+      displayMedium: strip(theme.displayMedium),
+      displaySmall: strip(theme.displaySmall),
+      headlineLarge: strip(theme.headlineLarge),
+      headlineMedium: strip(theme.headlineMedium),
+      headlineSmall: strip(theme.headlineSmall),
+      titleLarge: strip(theme.titleLarge),
+      titleMedium: strip(theme.titleMedium),
+      titleSmall: strip(theme.titleSmall),
+      bodyLarge: strip(theme.bodyLarge),
+      bodyMedium: strip(theme.bodyMedium),
+      bodySmall: strip(theme.bodySmall),
+      labelLarge: strip(theme.labelLarge),
+      labelMedium: strip(theme.labelMedium),
+      labelSmall: strip(theme.labelSmall),
     );
   }
 }
