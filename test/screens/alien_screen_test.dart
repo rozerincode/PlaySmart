@@ -177,6 +177,29 @@ void main() {
     expect(find.text('+${AlienLogic.points}'), findsNothing);
   });
 
+  testWidgets('art arda vuruşlarda önceki patlamalar baştan oynamaz, '
+      'her biri kendi süresinde kalkar', (tester) async {
+    final logic = _quietLogic();
+    await _open(tester, logic);
+    final first = logic.spawn(x: 0.25, y: 0.3, lifetime: 30);
+    final second = logic.spawn(x: 0.75, y: 0.7, lifetime: 30);
+    await tester.pump(_frame);
+
+    await tester.tap(_alien(first));
+    await _advance(tester, const Duration(milliseconds: 400));
+    await tester.tap(_alien(second));
+    await tester.pump(_frame);
+    expect(find.text('+${AlienLogic.points}'), findsNWidgets(2));
+
+    // İlk patlama kendi süresinde biter; ikinci vuruş onu baştan başlatmaz.
+    await _advance(tester, const Duration(milliseconds: 350));
+    expect(find.text('+${AlienLogic.points}'), findsOneWidget);
+
+    // İlkinin listeden çıkması da ikinciyi baştan başlatmaz.
+    await _advance(tester, const Duration(milliseconds: 350));
+    expect(find.text('+${AlienLogic.points}'), findsNothing);
+  });
+
   testWidgets('altın uzaylı "x3" rozetiyle görünür ve 30 puan verir', (
     tester,
   ) async {
