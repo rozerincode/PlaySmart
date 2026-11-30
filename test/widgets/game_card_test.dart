@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +28,7 @@ Future<void> _pumpCard(
       home: Scaffold(
         body: Center(
           child: SizedBox(
-            height: 116,
+            height: 196,
             child: GameCard(game: game, stats: stats, onTap: onTap ?? () {}),
           ),
         ),
@@ -63,7 +65,10 @@ void main() {
       expect(find.text(GameId.english.title), findsOneWidget);
       expect(find.text(GameId.english.tagline), findsOneWidget);
       expect(find.text('Henüz oynanmadı'), findsOneWidget);
-      expect(find.byIcon(GameId.english.icon), findsOneWidget);
+      // Kartın zemininde oyunun illüstrasyonu vardır.
+      final ink = tester.widget<Ink>(find.byType(Ink));
+      final image = (ink.decoration! as BoxDecoration).image!.image;
+      expect(image, AssetImage(GameId.english.illustration));
     });
 
     testWidgets('rekoru gösterir', (tester) async {
@@ -86,23 +91,36 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('basılıyken küçülür, bırakınca eski boyutuna döner', (
+    testWidgets('basılıyken gölgesine iner, bırakınca yerine döner', (
       tester,
     ) async {
       await _pumpCard(tester, game: GameId.bird);
-      double scale() =>
-          tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale;
+      double offset() => tester
+          .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+          .transform!
+          .getTranslation()
+          .y;
 
-      expect(scale(), 1);
+      expect(offset(), 0);
       final gesture = await tester.startGesture(
         tester.getCenter(find.byType(GameCard)),
       );
       await tester.pump(const Duration(milliseconds: 200));
-      expect(scale(), lessThan(1));
+      expect(offset(), greaterThan(0));
 
       await gesture.up();
       await tester.pumpAndSettle();
-      expect(scale(), 1);
+      expect(offset(), 0);
+    });
+
+    test('her oyunun illüstrasyonu pubspec ile paketlenmiş klasördedir', () {
+      for (final game in GameId.values) {
+        expect(
+          File(game.illustration).existsSync(),
+          isTrue,
+          reason: game.illustration,
+        );
+      }
     });
 
     testWidgets('erişilebilirlik etiketi ad, açıklama ve rekoru içerir', (

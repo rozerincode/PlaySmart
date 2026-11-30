@@ -41,7 +41,10 @@ class HomeScreen extends StatelessWidget {
     final stats = context.watch<StatsController>();
     final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
+      // Açık temada illüstrasyonlarla uyumlu sıcak kâğıt zemini.
+      backgroundColor: isDark ? null : AppColors.paper,
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(
@@ -88,7 +91,7 @@ class HomeScreen extends StatelessWidget {
                     itemCount: GameId.values.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
-                      mainAxisExtent: context.sp(116) * textScale,
+                      mainAxisExtent: context.sp(196) * textScale,
                       mainAxisSpacing: gap,
                       crossAxisSpacing: gap,
                     ),
@@ -184,11 +187,13 @@ class _SummaryCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
+        // Oyun kartlarıyla aynı el yapımı görünüm: mürekkep çerçeve ve
+        // bulanıksız gölge.
+        border: Border.all(color: AppColors.ink, width: context.sp(2)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.brand.withValues(alpha: 0.30),
-            blurRadius: context.sp(20),
-            offset: Offset(0, context.sp(10)),
+            color: AppColors.ink.withValues(alpha: 0.9),
+            offset: Offset(0, context.sp(5)),
           ),
         ],
       ),
