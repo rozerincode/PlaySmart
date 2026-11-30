@@ -45,7 +45,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 
 ## Ortak (birlikte)
 
-- [ ] Uygulama ikonu (`flutter_launcher_icons`)
+- [x] Uygulama ikonu (`flutter_launcher_icons`) + uygulama adı "PlaySmart" — kaynak: `tool/icon/generate_icon_test.dart`
 - [ ] Entegrasyon testi (`integration_test/`) — menüden oyun açma akışı
 - [ ] README: ekran görüntüleri, kurulum, mimari
 - [ ] Rapor: Figma linki, test çıktısı, ekran görüntüleri, karşılaşılan zorluklar, sonuç bölümleri
