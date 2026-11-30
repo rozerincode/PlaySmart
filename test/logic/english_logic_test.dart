@@ -220,6 +220,55 @@ void main() {
     });
   });
 
+  group('EnglishLogic — süre', () {
+    late EnglishLogic logic;
+    setUp(() => logic = EnglishLogic(random: Random(13)));
+
+    test('soru süresi 12 saniye', () {
+      expect(EnglishLogic.questionTime, const Duration(seconds: 12));
+    });
+
+    test('süre dolunca yanlış sayılır ve seri sıfırlanır', () {
+      _answerCorrect(logic);
+      logic.next();
+      final word = logic.currentQuestion.word;
+      logic.timeUp();
+      expect(logic.isTimedOut, isTrue);
+      expect(logic.isAnswered, isTrue);
+      expect(logic.isCorrect, isFalse);
+      expect(logic.selectedIndex, isNull);
+      expect(logic.streak, 0);
+      expect(logic.lastPoints, 0);
+      expect(logic.mistakes, [word]);
+    });
+
+    test('süre dolduktan sonra cevap yok sayılır', () {
+      logic.timeUp();
+      expect(_answerCorrect(logic), isNull);
+      expect(logic.score, 0);
+    });
+
+    test('cevaplanmış soruda timeUp etkisizdir', () {
+      _answerCorrect(logic);
+      logic.timeUp();
+      expect(logic.isTimedOut, isFalse);
+      expect(logic.isCorrect, isTrue);
+      expect(logic.mistakes, isEmpty);
+    });
+
+    test('next ve restart süre durumunu temizler', () {
+      logic
+        ..timeUp()
+        ..next();
+      expect(logic.isTimedOut, isFalse);
+      expect(logic.isAnswered, isFalse);
+      logic
+        ..timeUp()
+        ..restart();
+      expect(logic.isTimedOut, isFalse);
+    });
+  });
+
   group('EnglishLogic — akış', () {
     test('cevaplanmadan next çağrılırsa ilerlemez', () {
       final logic = EnglishLogic(random: Random(2))..next();

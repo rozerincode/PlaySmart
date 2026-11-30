@@ -37,6 +37,8 @@ class EnglishQuestion {
 ///   şıklar mümkünse aynı kategoriden seçilir; böylece tahmin zorlaşır.
 /// - Doğru cevap [basePoints] puan getirir; art arda doğrular [ComboCounter]
 ///   ile x2/x3 çarpan kazandırır (FG-10). Yanlış cevap seriyi sıfırlar.
+/// - Her sorunun süresi [questionTime]'dır. Süreyi arayüz tutar ve dolunca
+///   [timeUp] çağırır; süre dolması yanlış cevap sayılır.
 ///
 /// Akış: [answer] ile cevap verilir (arayüz renk animasyonunu gösterir),
 /// ardından [next] ile sonraki soruya geçilir. Son sorudan sonra
@@ -85,6 +87,9 @@ class EnglishLogic extends ChangeNotifier {
   /// Bir doğru cevabın çarpansız puanı.
   static const int basePoints = 10;
 
+  /// Her soru için verilen süre.
+  static const Duration questionTime = Duration(seconds: 12);
+
   /// Bir oyundaki soru sayısı.
   final int questionCount;
 
@@ -101,6 +106,7 @@ class EnglishLogic extends ChangeNotifier {
   int _correctCount = 0;
   int _lastPoints = 0;
   int? _selectedIndex;
+  bool _timedOut = false;
   bool _finished = false;
 
   /// Oyunun tüm soruları (sırasıyla).
@@ -136,13 +142,16 @@ class EnglishLogic extends ChangeNotifier {
   /// Şu anki soruda seçilen şık; henüz cevaplanmadıysa null.
   int? get selectedIndex => _selectedIndex;
 
-  /// Şu anki soru cevaplandıysa true.
-  bool get isAnswered => _selectedIndex != null;
+  /// Şu anki sorunun süresi dolduysa true.
+  bool get isTimedOut => _timedOut;
 
-  /// Şu anki soruya verilen cevap doğruysa true; cevaplanmadıysa null.
-  bool? get isCorrect => _selectedIndex == null
-      ? null
-      : _selectedIndex == currentQuestion.correctIndex;
+  /// Şu anki soru cevaplandıysa ya da süresi dolduysa true.
+  bool get isAnswered => _selectedIndex != null || _timedOut;
+
+  /// Şu anki soruya verilen cevap doğruysa true; henüz cevaplanmadıysa null.
+  /// Süre dolduysa false.
+  bool? get isCorrect =>
+      isAnswered ? _selectedIndex == currentQuestion.correctIndex : null;
 
   /// Şu anki soru son soruysa true.
   bool get isLastQuestion => _index == _questions.length - 1;
@@ -170,12 +179,26 @@ class EnglishLogic extends ChangeNotifier {
       _score += _lastPoints;
       _correctCount++;
     } else {
-      _lastPoints = 0;
-      _combo.miss();
-      _mistakes.add(currentQuestion.word);
+      _registerMiss();
     }
     notifyListeners();
     return correct;
+  }
+
+  /// Şu anki sorunun süresinin dolduğunu bildirir; yanlış cevap sayılır.
+  ///
+  /// Soru zaten cevaplandıysa ya da oyun bittiyse hiçbir şey yapmaz.
+  void timeUp() {
+    if (_finished || isAnswered) return;
+    _timedOut = true;
+    _registerMiss();
+    notifyListeners();
+  }
+
+  void _registerMiss() {
+    _lastPoints = 0;
+    _combo.miss();
+    _mistakes.add(currentQuestion.word);
   }
 
   /// Sonraki soruya geçer; son sorudaysa oyunu bitirir.
@@ -188,6 +211,7 @@ class EnglishLogic extends ChangeNotifier {
     } else {
       _index++;
       _selectedIndex = null;
+      _timedOut = false;
       _lastPoints = 0;
     }
     notifyListeners();
@@ -207,6 +231,7 @@ class EnglishLogic extends ChangeNotifier {
     _correctCount = 0;
     _lastPoints = 0;
     _selectedIndex = null;
+    _timedOut = false;
     _finished = false;
     final picked = List.of(_pool)..shuffle(_random);
     _questions = List.unmodifiable(
