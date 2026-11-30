@@ -36,7 +36,8 @@ class GameOverStat {
 /// Skor bu pencereden önce kaydedilmelidir; [previousBest] kayıttan önceki
 /// rekor, [isNewRecord] ise `StatsController.record` sonucudur. Rekor
 /// kırıldıysa konfeti patlar. Geri tuşuyla kapatılırsa [GameOverAction.home]
-/// döner.
+/// döner. [details] verilirse istatistik kartlarının altında oyuna özgü ek
+/// içerik gösterilir (ör. İngilizce Kelime'de yanlış kelimelerin tekrarı).
 ///
 /// ```dart
 /// final stats = context.read<StatsController>();
@@ -59,6 +60,7 @@ Future<GameOverAction> showGameOverDialog(
   required int previousBest,
   required bool isNewRecord,
   List<GameOverStat> stats = const [],
+  Widget? details,
 }) async {
   final action = await showDialog<GameOverAction>(
     context: context,
@@ -69,6 +71,7 @@ Future<GameOverAction> showGameOverDialog(
       previousBest: previousBest,
       isNewRecord: isNewRecord,
       stats: stats,
+      details: details,
     ),
   );
   return action ?? GameOverAction.home;
@@ -85,6 +88,7 @@ class GameOverDialog extends StatefulWidget {
     required this.previousBest,
     required this.isNewRecord,
     this.stats = const [],
+    this.details,
     super.key,
   });
 
@@ -102,6 +106,12 @@ class GameOverDialog extends StatefulWidget {
 
   /// Skorun altında gösterilen istatistik kartları (en fazla 3 önerilir).
   final List<GameOverStat> stats;
+
+  /// İstatistik kartlarının altında gösterilen, oyuna özgü ek içerik.
+  ///
+  /// Kaydırılabilir alanın içinde çizilir; bu yüzden kendi içinde kaydırma
+  /// (ör. [ListView]) kullanmamalı, uzun içerik [Column] ile verilmelidir.
+  final Widget? details;
 
   @override
   State<GameOverDialog> createState() => _GameOverDialogState();
@@ -194,6 +204,10 @@ class _GameOverDialogState extends State<GameOverDialog> {
                                       ],
                                     ],
                                   ),
+                                ],
+                                if (widget.details case final details?) ...[
+                                  SizedBox(height: gap * 1.5),
+                                  details,
                                 ],
                               ],
                             ),
