@@ -47,11 +47,11 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] **Kuş Oyunu** — `logic/bird_logic.dart` + ekran (Ticker döngüsü, `Rect.overlaps`) — `feature/alperen-kus-oyunu`
   - [x] Mantık + birim testleri (#16)
   - [x] Ekran: Ticker döngüsü, sürükleme, vektör çizimli kuş ve yiyecekler, geri sayım / duraklatma / oyun sonu, skor kaydı — `screens/bird_screen.dart`
-- [ ] **Uzaylı Avı** — `logic/alien_logic.dart` + ekran (patlama animasyonu, hızlanma) — `feature/alperen-uzayli`
+- [x] **Uzaylı Avı** — `logic/alien_logic.dart` + ekran (patlama animasyonu, hızlanma) — `feature/alperen-uzayli`, `feature/alperen-uzayli-ekrani`
 
 ### Testler
 - [x] `test/logic/math_logic_test.dart` (+ `test/screens/math_screen_test.dart`)
-- [ ] `test/repository/score_repository_test.dart`
+- [x] `test/repository/score_repository_test.dart`
 
 ### Figma
 - [ ] Hızlı Matematik, Kuş Oyunu, Uzaylı Avı ekranları + geri sayım / duraklatma / oyun sonu katmanları (açık + koyu)
