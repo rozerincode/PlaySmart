@@ -969,7 +969,7 @@ class _AlienPainter extends CustomPainter {
 
 /// Vuruş patlaması: parlama, şok dalgası, saçılan parçacıklar ve "+N".
 class _HitBurst extends StatelessWidget {
-  const _HitBurst({super.key, required this.alien, required this.onDone});
+  const _HitBurst({required this.alien, required this.onDone});
 
   final Alien alien;
   final VoidCallback onDone;
@@ -1091,7 +1091,7 @@ class _BurstPainter extends CustomPainter {
 
 /// Kaçan uzaylı: soluklaşarak yukarı süzülür, altında "kaçtı!" yazar.
 class _EscapeEffect extends StatelessWidget {
-  const _EscapeEffect({super.key, required this.alien, required this.onDone});
+  const _EscapeEffect({required this.alien, required this.onDone});
 
   final Alien alien;
   final VoidCallback onDone;
