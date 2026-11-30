@@ -43,12 +43,12 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] `widgets/game_over_dialog.dart` — skor, rekor, konfeti, Tekrar Oyna (FG-6)
 
 ### Oyunlar
-- [ ] **Hızlı Matematik** — `logic/math_logic.dart` + ekran (zorluk seviyeleri, 3 can, combo) — `feature/alperen-matematik`
+- [x] **Hızlı Matematik** — `logic/math_logic.dart` + ekran (zorluk seviyeleri, 3 can, combo, hız bonusu, zorluk seçimi) — `feature/alperen-matematik`
 - [ ] **Kuş Oyunu** — `logic/bird_logic.dart` + ekran (Ticker döngüsü, `Rect.overlaps`) — `feature/alperen-kus-oyunu`
 - [ ] **Uzaylı Avı** — `logic/alien_logic.dart` + ekran (patlama animasyonu, hızlanma) — `feature/alperen-uzayli`
 
 ### Testler
-- [ ] `test/logic/math_logic_test.dart`
+- [x] `test/logic/math_logic_test.dart` (+ `test/screens/math_screen_test.dart`)
 - [ ] `test/repository/score_repository_test.dart`
 
 ### Figma
