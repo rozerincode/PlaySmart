@@ -16,7 +16,9 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [ ] **2048** — `logic/game_2048_logic.dart` + `screens/game_2048_screen.dart` — `feature/rozerin-2048`
 - [ ] **İngilizce Kelime** — `logic/english_logic.dart` + `data/words.dart` (100+ kelime) + ekran — `feature/rozerin-kelime`
   - [x] Mantık + 125 kelime + ortak `logic/combo_counter.dart` (FG-10)
-  - [ ] Ekran (ortak widget'lar bekleniyor)
+  - [x] 12 sn soru süresi
+  - [x] Ekran: ilerleme çubuğu, süre çubuğu, combo rozeti, doğru/yanlış animasyonu, sonuç ve hata tekrarı, skor kaydı — `screens/english_screen.dart`
+  - [ ] Geri sayım / duraklatma / oyun sonu bağlantısı (Alperen'in ortak widget'ları bekleniyor)
 
 ### Testler
 - [ ] `test/logic/game_2048_logic_test.dart`
