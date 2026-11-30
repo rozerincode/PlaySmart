@@ -17,6 +17,7 @@ import 'package:playsmart/repository/local_score_repository.dart';
 import 'package:playsmart/screens/english_screen.dart';
 import 'package:playsmart/screens/game_2048_screen.dart';
 import 'package:playsmart/screens/home_screen.dart';
+import 'package:playsmart/widgets/countdown_overlay.dart';
 import 'package:playsmart/widgets/game_2048_board.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,9 +43,17 @@ Future<void> _openFromMenu(WidgetTester tester, GameId game) async {
   // kare ürettiği için zamanı soru süresi dolana kadar ileri sarar.
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
-  // 3-2-1-Başla! geri sayımı.
-  expect(find.text('3'), findsOneWidget);
-  await tester.pump(const Duration(seconds: 4));
+  // 3-2-1-Başla! geri sayımı: canlı test bağlamında süre gerçek saatle
+  // aktığı için sabit bir süre yerine katman kaybolana kadar beklenir.
+  expect(find.byType(CountdownOverlay), findsOneWidget);
+  for (
+    var i = 0;
+    i < 100 && find.byType(CountdownOverlay).evaluate().isNotEmpty;
+    i++
+  ) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(find.byType(CountdownOverlay), findsNothing);
 }
 
 /// Ekrandaki Türkçe kelimeyi bulup doğru İngilizce şıkka dokunur.
