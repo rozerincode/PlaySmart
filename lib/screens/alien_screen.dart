@@ -345,9 +345,13 @@ class _AlienScreenState extends State<AlienScreen>
       final diameter = AlienLogic.alienSize * math.min(width, height);
       final now = _logic.now;
 
-      Positioned place(Alien alien, double scale, Widget child) {
+      // Anahtar Stack'in doğrudan çocuğuna verilir: bir uzaylı ya da efekt
+      // listeden çıkınca diğerleri sıra kaysa da kendi öğesiyle eşleşir ve
+      // animasyonları baştan başlamaz.
+      Positioned place(Key key, Alien alien, double scale, Widget child) {
         final side = diameter * scale;
         return Positioned(
+          key: key,
           left: alien.x * width - side / 2,
           top: alien.y * height - side / 2,
           width: side,
@@ -367,16 +371,17 @@ class _AlienScreenState extends State<AlienScreen>
           children: [
             for (final escape in _escapes)
               place(
+                ValueKey('escape-${escape.id}'),
                 escape.alien,
                 1.6,
                 _EscapeEffect(
-                  key: ValueKey('escape-${escape.id}'),
                   alien: escape.alien,
                   onDone: () => setState(() => _escapes.remove(escape)),
                 ),
               ),
             for (final alien in _logic.aliens)
               place(
+                ValueKey('slot-${alien.id}'),
                 alien,
                 1,
                 _AlienSprite(
@@ -388,11 +393,11 @@ class _AlienScreenState extends State<AlienScreen>
               ),
             for (final burst in _bursts)
               place(
+                ValueKey('burst-${burst.id}'),
                 burst.alien,
                 2.4,
                 IgnorePointer(
                   child: _HitBurst(
-                    key: ValueKey('burst-${burst.id}'),
                     alien: burst.alien,
                     onDone: () => setState(() => _bursts.remove(burst)),
                   ),
@@ -964,7 +969,7 @@ class _AlienPainter extends CustomPainter {
 
 /// Vuruş patlaması: parlama, şok dalgası, saçılan parçacıklar ve "+N".
 class _HitBurst extends StatelessWidget {
-  const _HitBurst({super.key, required this.alien, required this.onDone});
+  const _HitBurst({required this.alien, required this.onDone});
 
   final Alien alien;
   final VoidCallback onDone;
@@ -1086,7 +1091,7 @@ class _BurstPainter extends CustomPainter {
 
 /// Kaçan uzaylı: soluklaşarak yukarı süzülür, altında "kaçtı!" yazar.
 class _EscapeEffect extends StatelessWidget {
-  const _EscapeEffect({super.key, required this.alien, required this.onDone});
+  const _EscapeEffect({required this.alien, required this.onDone});
 
   final Alien alien;
   final VoidCallback onDone;
