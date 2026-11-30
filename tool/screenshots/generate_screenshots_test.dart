@@ -91,6 +91,15 @@ Future<void> _pump(
     ),
   );
   await tester.runAsync(GoogleFonts.pendingFonts);
+  // Menü illüstrasyonları test ortamında kendiliğinden çözülmez; önceden
+  // yüklenir ki görüntüde boş kart çıkmasın.
+  final context = tester.element(find.byType(PlaySmartApp));
+  await tester.runAsync(
+    () => Future.wait([
+      for (final game in GameId.values)
+        precacheImage(AssetImage(game.illustration), context),
+    ]),
+  );
   await tester.pump();
 }
 

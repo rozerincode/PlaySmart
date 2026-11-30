@@ -16,6 +16,13 @@ abstract final class AppColors {
   /// Vurgu rengi (Brand/Accent).
   static const Color accent = Color(0xFFFFC233);
 
+  /// El çizimi illüstrasyonlarla uyumlu koyu "mürekkep" rengi (menü kartı
+  /// çerçevesi ve gölgesi).
+  static const Color ink = Color(0xFF2B2140);
+
+  /// Ana menünün açık temadaki sıcak kâğıt zemini.
+  static const Color paper = Color(0xFFFBF5E9);
+
   // ------------------------------------------------------------- Açık tema --
   /// Açık tema arka planı (Light/Background).
   static const Color lightBackground = Color(0xFFF4F5FB);

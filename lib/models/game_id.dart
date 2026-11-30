@@ -86,6 +86,9 @@ enum GameId {
     return null;
   }
 
+  /// Menü kartındaki elle çizilmiş illüstrasyonun asset yolu.
+  String get illustration => 'assets/images/games/$key.webp';
+
   /// Oyunun ana (koyu) rengi.
   Color get color => gradient.last;
 

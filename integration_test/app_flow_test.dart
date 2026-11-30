@@ -45,6 +45,10 @@ Future<void> _openFromMenu(
 }) async {
   final card = find.byKey(ValueKey(game));
   await tester.scrollUntilVisible(card, 200);
+  // Kart kısmen görünüyor olabilir; ortasına dokunabilmek için tamamen
+  // ekrana getirilir.
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
   await tester.tap(card);
   await tester.pumpAndSettle();
   if (option != null) {
