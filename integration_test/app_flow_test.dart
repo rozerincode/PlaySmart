@@ -29,7 +29,7 @@ Future<void> _startApp(WidgetTester tester) async {
   );
   await tester.runAsync(GoogleFonts.pendingFonts);
   // Açılış ekranı kendiliğinden ana menüye geçer.
-  await tester.pumpAndSettle(const Duration(milliseconds: 100));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _openFromMenu(WidgetTester tester, GameId game) async {
