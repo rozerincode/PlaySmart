@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
+import '../core/auto_pause.dart';
 import '../core/responsive.dart';
 import '../logic/english_logic.dart';
 import '../models/game_id.dart';
@@ -14,24 +15,38 @@ import '../models/game_score.dart';
 import '../models/word_pair.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../widgets/countdown_overlay.dart';
+import '../widgets/game_over_dialog.dart';
+import '../widgets/pause_dialog.dart';
 
 /// İngilizce Kelime oyun ekranı (rapor §5.3).
 ///
 /// Ekran yalnızca arayüzü kurar; kurallar [EnglishLogic] içindedir. Soru
-/// süresi çubuğu, doğru/yanlış renk animasyonu, otomatik sonraki soruya
-/// geçiş ve oyun bitince skor kaydı burada yönetilir.
+/// süresi çubuğu, doğru/yanlış renk animasyonu ve otomatik sonraki soruya
+/// geçiş burada yönetilir. Oyun akışı ortak bileşenlerledir: 3-2-1 geri sayım
+/// (FG-3), duraklat/devam (FG-4), arka planda otomatik duraklatma (FG-5) ve
+/// oyun bitince skor kaydı + oyun sonu ekranı (FG-6).
 class EnglishScreen extends StatefulWidget {
   /// Yeni bir İngilizce Kelime ekranı oluşturur.
   ///
   /// [category] verilirse yalnızca o kategoriden sorulur. [logic] testlerde
   /// belirli soru dizisi vermek için kullanılır; ömrünü çağıran yönetir.
-  const EnglishScreen({super.key, this.category, this.logic});
+  /// [showCountdown] false ise oyun geri sayımsız başlar (testlerde kullanılır).
+  const EnglishScreen({
+    super.key,
+    this.category,
+    this.logic,
+    this.showCountdown = true,
+  });
 
   /// Seçili kategori; null ise karışık.
   final WordCategory? category;
 
   /// Dışarıdan verilen oyun mantığı (opsiyonel).
   final EnglishLogic? logic;
+
+  /// Oyun (ve her yeniden başlatma) öncesi geri sayım gösterilsin mi.
+  final bool showCountdown;
 
   /// Cevaptan sonra sonraki soruya geçmeden önceki bekleme.
   static const Duration feedbackDelay = Duration(milliseconds: 1100);
@@ -41,22 +56,28 @@ class EnglishScreen extends StatefulWidget {
 }
 
 class _EnglishScreenState extends State<EnglishScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AutoPauseMixin {
   late final EnglishLogic _logic =
       widget.logic ?? EnglishLogic(category: widget.category);
   late final AnimationController _timer = AnimationController(
     vsync: this,
     duration: EnglishLogic.questionTime,
   )..addStatusListener(_onTimerStatus);
-  final Stopwatch _stopwatch = Stopwatch()..start();
+  final Stopwatch _stopwatch = Stopwatch();
+  late bool _counting = widget.showCountdown;
+  bool _paused = false;
   Timer? _advance;
   bool _recorded = false;
+
+  /// Oyuncu şu an cevap verebiliyor ya da geri bildirimi izliyor mu
+  /// (geri sayım, duraklatma ya da oyun sonu değil).
+  bool get _isPlaying => !_counting && !_paused && !_logic.isFinished;
 
   @override
   void initState() {
     super.initState();
     _logic.addListener(_onLogicChanged);
-    _timer.forward();
+    if (!_counting) _start();
   }
 
   @override
@@ -69,38 +90,88 @@ class _EnglishScreenState extends State<EnglishScreen>
     super.dispose();
   }
 
+  @override
+  void onAppBackgrounded() {
+    if (_isPlaying) unawaited(_pause(fromBackground: true));
+  }
+
+  /// Geri sayım bitince (ya da geri sayımsız açılışta) ilk sorunun süresini
+  /// başlatır.
+  void _start() {
+    _stopwatch.start();
+    _timer.forward(from: 0);
+  }
+
+  void _onCountdownFinished() {
+    setState(() => _counting = false);
+    _start();
+  }
+
   void _onTimerStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed) _logic.timeUp();
   }
 
   void _onLogicChanged() {
     if (_logic.isFinished) {
-      _record();
+      unawaited(_finish());
     } else if (_logic.isAnswered) {
       _timer.stop();
-      _advance?.cancel();
-      _advance = Timer(EnglishScreen.feedbackDelay, _logic.next);
-    } else {
+      _scheduleNext();
+    } else if (!_counting) {
       // Yeni soru.
       _timer.forward(from: 0);
     }
     setState(() {});
   }
 
-  void _record() {
+  void _scheduleNext() {
+    _advance?.cancel();
+    _advance = Timer(EnglishScreen.feedbackDelay, _logic.next);
+  }
+
+  /// Skoru bir kez kaydeder ve oyun sonu ekranını açar.
+  Future<void> _finish() async {
     if (_recorded) return;
     _recorded = true;
     _stopwatch.stop();
-    unawaited(
-      context.read<StatsController>().record(
-        GameScore(
-          gameId: GameId.english.key,
-          score: _logic.score,
-          playedAt: DateTime.now(),
-          durationSeconds: _stopwatch.elapsed.inSeconds,
-        ),
+    final stats = context.read<StatsController>();
+    final previousBest = stats.statsFor(GameId.english).highScore;
+    final isNewRecord = await stats.record(
+      GameScore(
+        gameId: GameId.english.key,
+        score: _logic.score,
+        playedAt: DateTime.now(),
+        durationSeconds: _stopwatch.elapsed.inSeconds,
       ),
     );
+    if (!mounted) return;
+    final action = await showGameOverDialog(
+      context,
+      game: GameId.english,
+      score: _logic.score,
+      previousBest: previousBest,
+      isNewRecord: isNewRecord,
+      stats: [
+        GameOverStat(
+          label: 'Doğru',
+          value: '${_logic.correctCount}/${_logic.questions.length}',
+          icon: Icons.check_circle_rounded,
+        ),
+        GameOverStat(
+          label: 'En uzun seri',
+          value: '${_logic.bestStreak}',
+          icon: Icons.local_fire_department_rounded,
+        ),
+      ],
+      details: _MistakesReview(mistakes: _logic.mistakes),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case GameOverAction.playAgain:
+        _restart();
+      case GameOverAction.home:
+        Navigator.of(context).pop();
+    }
   }
 
   void _answer(int index) {
@@ -110,28 +181,73 @@ class _EnglishScreenState extends State<EnglishScreen>
     }
   }
 
+  /// Süreyi ve bekleyen soru geçişini durdurur, duraklatma penceresindeki
+  /// seçimi uygular (FG-4, FG-5).
+  Future<void> _pause({bool fromBackground = false}) async {
+    if (!_isPlaying) return;
+    _timer.stop();
+    final wasWaitingNext = _advance?.isActive ?? false;
+    _advance?.cancel();
+    _stopwatch.stop();
+    setState(() => _paused = true);
+    final action = await showPauseDialog(
+      context,
+      game: GameId.english,
+      score: _logic.score,
+      fromBackground: fromBackground,
+    );
+    if (!mounted) return;
+    setState(() => _paused = false);
+    switch (action) {
+      case PauseAction.resume:
+        _stopwatch.start();
+        if (wasWaitingNext) {
+          _scheduleNext();
+        } else {
+          // Süre kaldığı yerden devam eder.
+          _timer.forward();
+        }
+      case PauseAction.restart:
+        _restart();
+      case PauseAction.exit:
+        Navigator.of(context).pop();
+    }
+  }
+
   void _restart() {
     _advance?.cancel();
+    _timer.stop();
     _recorded = false;
-    _stopwatch
-      ..reset()
-      ..start();
+    _counting = widget.showCountdown;
+    _stopwatch.reset();
     _logic.restart();
+    if (!_counting) _start();
   }
 
   @override
   Widget build(BuildContext context) {
     final gap = context.sp(16);
-    return Scaffold(
-      appBar: AppBar(title: Text(GameId.english.title)),
+    final scaffold = Scaffold(
+      appBar: AppBar(
+        title: Text(GameId.english.title),
+        actions: [
+          IconButton(
+            tooltip: 'Duraklat',
+            icon: const Icon(Icons.pause_rounded),
+            onPressed: _isPlaying ? _pause : null,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: gap),
+              // Oyun bitince tam ekran oyun sonu penceresi açılır; arkada
+              // gösterilecek soru kalmaz.
               child: _logic.isFinished
-                  ? _ResultView(logic: _logic, onRestart: _restart)
+                  ? const SizedBox.expand()
                   : _QuestionView(
                       logic: _logic,
                       timer: _timer,
@@ -142,10 +258,30 @@ class _EnglishScreenState extends State<EnglishScreen>
         ),
       ),
     );
+
+    return PopScope(
+      // Oyun sürerken geri tuşu oyunu kapatmak yerine duraklatır.
+      canPop: !_isPlaying,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_pause());
+      },
+      child: Stack(
+        children: [
+          scaffold,
+          if (_counting)
+            Positioned.fill(
+              child: CountdownOverlay(
+                color: GameId.english.color,
+                onFinished: _onCountdownFinished,
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
-/// Soru sırasında gösterilen düzen.
+// Soru sırasında gösterilen düzen.
 class _QuestionView extends StatelessWidget {
   const _QuestionView({
     required this.logic,
@@ -584,134 +720,64 @@ class _AnswerButton extends StatelessWidget {
   }
 }
 
-/// Oyun bitince gösterilen özet ve yanlış kelimelerin tekrarı.
-class _ResultView extends StatelessWidget {
-  const _ResultView({required this.logic, required this.onRestart});
+/// Oyun sonu ekranında yanlış bilinen kelimelerin tekrarı.
+///
+/// Hepsi doğruysa tebrik mesajı gösterilir. Oyun sonu ekranı içeriği
+/// kaydırdığı için liste [Column] ile kurulur.
+class _MistakesReview extends StatelessWidget {
+  const _MistakesReview({required this.mistakes});
 
-  final EnglishLogic logic;
-  final VoidCallback onRestart;
+  final List<WordPair> mistakes;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final gap = context.sp(16);
-    final mistakes = logic.mistakes;
+    if (mistakes.isEmpty) {
+      return Text(
+        'Hepsi doğru, harika! 🎉',
+        textAlign: TextAlign.center,
+        style: theme.textTheme.titleLarge,
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: gap),
-        Text(
-          'Skorun',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        Text(
-          '${logic.score}',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.displayMedium?.copyWith(
-            fontWeight: FontWeight.w900,
-            color: GameId.english.color,
-          ),
-        ),
-        SizedBox(height: gap),
-        Row(
-          children: [
-            _StatTile(
-              label: 'Doğru',
-              value: '${logic.correctCount}/${logic.questions.length}',
+        Text('Tekrar et', style: theme.textTheme.titleLarge),
+        for (final word in mistakes) ...[
+          SizedBox(height: gap * 0.5),
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: gap,
+              vertical: gap * 0.75,
             ),
-            SizedBox(width: gap * 0.75),
-            _StatTile(label: 'En uzun seri', value: '${logic.bestStreak}'),
-          ],
-        ),
-        SizedBox(height: gap * 1.25),
-        Text(
-          mistakes.isEmpty ? 'Hepsi doğru, harika! 🎉' : 'Tekrar et',
-          style: theme.textTheme.titleLarge,
-        ),
-        SizedBox(height: gap * 0.5),
-        Expanded(
-          child: ListView.separated(
-            itemCount: mistakes.length,
-            separatorBuilder: (_, _) => SizedBox(height: gap * 0.5),
-            itemBuilder: (context, i) => Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: gap,
-                vertical: gap * 0.75,
-              ),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(AppTheme.radiusM),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      mistakes[i].turkish,
-                      style: theme.textTheme.titleMedium,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(AppTheme.radiusM),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(word.turkish, style: theme.textTheme.titleMedium),
+                ),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                Expanded(
+                  child: Text(
+                    word.english,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: AppColors.success,
                     ),
                   ),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  Expanded(
-                    child: Text(
-                      mistakes[i].english,
-                      textAlign: TextAlign.end,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: AppColors.success,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ),
-        SizedBox(height: gap),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: GameId.english.color),
-          onPressed: onRestart,
-          icon: const Icon(Icons.replay_rounded),
-          label: const Text('Tekrar Oyna'),
-        ),
-        SizedBox(height: gap),
+        ],
       ],
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.all(context.sp(12)),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(AppTheme.radiusM),
-        ),
-        child: Column(
-          children: [
-            Text(value, style: theme.textTheme.headlineSmall),
-            Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -2,9 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:playsmart/models/game_id.dart';
 import 'package:playsmart/models/game_score.dart';
-import 'package:playsmart/screens/coming_soon_screen.dart';
+import 'package:playsmart/screens/alien_screen.dart';
+import 'package:playsmart/screens/bird_screen.dart';
+import 'package:playsmart/screens/english_screen.dart';
 import 'package:playsmart/screens/game_2048_screen.dart';
+import 'package:playsmart/screens/game_routes.dart';
 import 'package:playsmart/screens/home_screen.dart';
+import 'package:playsmart/screens/math_screen.dart';
 import 'package:playsmart/widgets/game_card.dart';
 import 'package:playsmart/widgets/game_detail_sheet.dart';
 
@@ -74,25 +78,21 @@ void main() {
       expect(find.byType(Game2048Screen), findsOneWidget);
       expect(find.byType(GameDetailSheet), findsNothing);
 
+      // Geri sayım bitti, oyun sürüyor: geri tuşu önce duraklatır.
       await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Oyun Duraklatıldı'), findsOneWidget);
+      await tester.tap(find.text('Ana Menüye Dön'));
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
-    testWidgets('henüz hazır olmayan oyun "Yakında" ekranını açar', (
-      tester,
-    ) async {
-      await pumpApp(tester, home: const HomeScreen());
-
-      await tester.tap(find.byKey(const ValueKey(GameId.bird)));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Oyna'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ComingSoonScreen), findsOneWidget);
-
-      await tester.tap(find.text('Menüye Dön'));
-      await tester.pumpAndSettle();
-      expect(find.byType(HomeScreen), findsOneWidget);
+    test('her oyun menüden kendi ekranıyla açılır', () {
+      expect(gameScreenFor(GameId.game2048), isA<Game2048Screen>());
+      expect(gameScreenFor(GameId.math), isA<MathScreen>());
+      expect(gameScreenFor(GameId.english), isA<EnglishScreen>());
+      expect(gameScreenFor(GameId.bird), isA<BirdScreen>());
+      expect(gameScreenFor(GameId.alien), isA<AlienScreen>());
     });
 
     testWidgets('tema düğmesi temayı değiştirir', (tester) async {

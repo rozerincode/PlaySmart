@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:playsmart/data/game_guides.dart';
+import 'package:playsmart/logic/math_logic.dart';
 import 'package:playsmart/models/game_id.dart';
 import 'package:playsmart/models/game_score.dart';
 import 'package:playsmart/models/word_pair.dart';
 import 'package:playsmart/screens/english_screen.dart';
 import 'package:playsmart/screens/home_screen.dart';
+import 'package:playsmart/screens/math_screen.dart';
 import 'package:playsmart/widgets/game_detail_sheet.dart';
 
 import '../helpers/fake_score_repository.dart';
@@ -38,6 +40,7 @@ void main() {
       expect(find.text(rule), findsOneWidget);
     }
     expect(find.text('Kategori'), findsNothing);
+    expect(find.text('Zorluk'), findsNothing);
   });
 
   testWidgets('rekor ve oynanma sayısı gösterilir', (tester) async {
@@ -80,6 +83,51 @@ void main() {
     final screen = tester.widget<EnglishScreen>(find.byType(EnglishScreen));
     expect(screen.category, WordCategory.colors);
     // Bekleyen soru zamanlayıcısını kapatmak için ekrandan çık.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Hızlı Matematik: seçilen zorluk oyuna aktarılır', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await _openSheet(tester, GameId.math);
+
+    expect(find.text('Zorluk'), findsOneWidget);
+    expect(find.text('Kategori'), findsNothing);
+    bool selected(String label) => tester
+        .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label))
+        .selected;
+    // Varsayılan Orta.
+    expect(selected(MathDifficulty.medium.label), isTrue);
+    expect(find.text(MathDifficulty.medium.description), findsOneWidget);
+
+    await tester.tap(find.text(MathDifficulty.hard.label));
+    await tester.pumpAndSettle();
+    expect(selected(MathDifficulty.hard.label), isTrue);
+    expect(selected(MathDifficulty.medium.label), isFalse);
+    expect(find.text(MathDifficulty.hard.description), findsOneWidget);
+
+    await tester.tap(find.text('Oyna'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final screen = tester.widget<MathScreen>(find.byType(MathScreen));
+    expect(screen.difficulty, MathDifficulty.hard);
+    // Geri sayım ve soru süresi zamanlayıcılarını kapatmak için ekrandan çık.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Hızlı Matematik: zorluk seçilmezse Orta ile açılır', (
+    tester,
+  ) async {
+    await pumpApp(tester, home: const HomeScreen());
+    await _openSheet(tester, GameId.math);
+    await tester.tap(find.text('Oyna'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final screen = tester.widget<MathScreen>(find.byType(MathScreen));
+    expect(screen.difficulty, MathDifficulty.medium);
     await tester.pumpWidget(const SizedBox());
   });
 }
