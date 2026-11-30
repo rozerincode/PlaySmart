@@ -80,4 +80,63 @@ void main() {
     await tester.pump(step * 5);
     expect(finished, isFalse);
   });
+
+  testWidgets('arka plana alınınca durur, dönüşte baştan sayar (FG-5)', (
+    tester,
+  ) async {
+    var finished = 0;
+    await pumpThemed(
+      tester,
+      CountdownOverlay(color: Colors.red, onFinished: () => finished++),
+    );
+    await tester.pump(step * 2 + step ~/ 2);
+    expect(find.text('1'), findsOneWidget);
+
+    // Gelen arama / bildirim paneli: inactive → hidden → paused.
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+    expect(find.text('3'), findsOneWidget);
+
+    // Arka planda ne kadar beklenirse beklensin oyun başlamaz.
+    await tester.pump(step * 20);
+    expect(finished, 0);
+    expect(find.text('3'), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(step ~/ 2);
+    expect(find.text('3'), findsOneWidget);
+    await tester.pump(step);
+    expect(find.text('2'), findsOneWidget);
+    expect(finished, 0);
+
+    // Yeniden başlayan ticker ilk karede sıfırdan saydığı için bir kare payı.
+    await tester.pump(step * 3);
+    await tester.pump(step);
+    expect(finished, 1);
+  });
+
+  testWidgets('bittikten sonra yaşam döngüsü olayları yok sayılır', (
+    tester,
+  ) async {
+    var finished = 0;
+    await pumpThemed(
+      tester,
+      CountdownOverlay(color: Colors.red, onFinished: () => finished++),
+    );
+    await tester.pump(step * 5);
+    expect(finished, 1);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(step * 5);
+    expect(finished, 1);
+  });
 }
