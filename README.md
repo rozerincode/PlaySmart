@@ -5,7 +5,12 @@ Flutter ile geliştirilmiş, tek uygulamada 5 mini oyun sunan mobil uygulama.
 BMH309 Mobil Cihaz Programlama dönem projesi — Siirt Üniversitesi Bilgisayar Mühendisliği  
 Ders sorumlusu: Dr. Öğr. Üyesi Fesih KESKİN
 
-> Proje geliştirme aşamasındadır. Güncel ilerleme: [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md)
+<p align="center">
+  <img src="docs/screenshots/home_light.png" width="200" alt="Ana menü">
+  <img src="docs/screenshots/math_dark.png" width="200" alt="Hızlı Matematik">
+  <img src="docs/screenshots/bird_light.png" width="200" alt="Kuş Oyunu">
+  <img src="docs/screenshots/alien_dark.png" width="200" alt="Uzaylı Avı">
+</p>
 
 ## Ekip
 
@@ -16,11 +21,13 @@ Ders sorumlusu: Dr. Öğr. Üyesi Fesih KESKİN
 
 | Oyun | Nasıl oynanır | Teknik vurgu |
 | --- | --- | --- |
-| 2048 | 4x4 tabloda kaydırarak aynı sayıları birleştir | `GestureDetector`, `AnimatedPositioned` |
-| Hızlı Matematik | 10 saniyede 4 şıktan doğru cevap, 3 can, kolay/orta/zor | `Timer`, combo çarpanı |
-| İngilizce Kelime | Türkçe kelimenin İngilizcesini 4 şıktan bul, 10 soru, 125 kelime, 5 kategori | Animasyon, combo çarpanı |
-| Kuş Oyunu | Kuşu sürükleyip doğru yiyecekleri yakala | `Ticker` (vsync) oyun döngüsü, `Rect.overlaps` |
-| Uzaylı Avı | Rastgele beliren uzaylılara dokun, giderek hızlanır | `Random`, `AnimatedOpacity` |
+| 2048 | 4x4 tabloda kaydırarak aynı sayıları birleştir; geri alma | `GestureDetector`, `AnimatedPositioned` |
+| Hızlı Matematik | 10 saniyede 4 şıktan doğru cevap, 3 can, kolay/orta/zor (zorda bölme), hız bonusu | `Ticker` ile süre halkası, combo çarpanı |
+| İngilizce Kelime | Türkçe kelimenin İngilizcesini 4 şıktan bul, 10 soru, 125 kelime, 5 kategori; sonunda yanlışların tekrarı | Animasyon, combo çarpanı |
+| Kuş Oyunu | Kuşu sürükleyip yiyecekleri yakala, taş ve çöpten kaç; mutlu/üzgün kuş | `Ticker` (vsync) oyun döngüsü, `Rect.overlaps`, `CustomPainter` |
+| Uzaylı Avı | Rastgele beliren uzaylılara dokun, 3 kaçırmada biter, giderek hızlanır; altın uzaylı x3 | `Random`, `Stack` + `AnimatedOpacity`, patlama animasyonu |
+
+Combo çarpanı: art arda 3 doğruda x2, 6 doğruda x3 (Matematik ve Kelime ortak `ComboCounter`).
 
 ## Ortak Özellikler
 
@@ -65,7 +72,9 @@ PlaySmart/
 │   ├── core/             # Yardımcılar
 │   └── widgets/          # Ortak bileşenler
 ├── test/                 # lib ile aynı yapı
-└── docs/                 # Rapor, görev dağılımı, Figma promptları
+├── integration_test/     # Uçtan uca akışlar (beş oyun)
+├── tool/                 # İkon ve ekran görüntüsü üreticileri
+└── docs/                 # Rapor, görev dağılımı, Figma promptları, ekran görüntüleri
 ```
 
 ## Gereksinimler
@@ -91,18 +100,37 @@ dart format .
 flutter analyze
 flutter test
 flutter test --coverage
+flutter test integration_test          # bağlı cihaz/emülatör gerekir
 flutter build apk --release
+
+# README ekran görüntülerini yeniden üret
+flutter test --update-goldens tool/screenshots/generate_screenshots_test.dart
 ```
 
 ## Kalite
 
+- GitHub Actions CI her PR'da format, analiz, test ve APK derlemesini çalıştırır
 - `flutter analyze` sıfır uyarı (katı lint kuralları: `strict-casts`, `strict-inference`, `strict-raw-types`)
-- Her oyun mantığı için birim testi
-- Widget testleri
+- 340'tan fazla otomatik test:
+  - her oyun mantığı için birim testleri (sabit `Random` tohumu ile)
+  - her ekran ve ortak bileşen için widget testleri (açık/koyu tema, taşma kontrolü)
+  - skor deposu testleri (bozuk veride çökmeme dahil)
+  - beş oyunu menüden açıp oynayan entegrasyon testleri
+- Sürekli hareketli oyunlarda `Ticker`; tüm `Timer`/`AnimationController`'lar `dispose` edilir
 
 ## Ekran Görüntüleri
 
-Ekran görüntüleri oyunlar tamamlandığında eklenecek.
+| | Açık tema | Koyu tema |
+| --- | --- | --- |
+| Ana menü | <img src="docs/screenshots/home_light.png" width="180"> | <img src="docs/screenshots/home_dark.png" width="180"> |
+| Oyun detayı | <img src="docs/screenshots/detail_light.png" width="180"> | <img src="docs/screenshots/detail_dark.png" width="180"> |
+| 2048 | <img src="docs/screenshots/game_2048_light.png" width="180"> | <img src="docs/screenshots/game_2048_dark.png" width="180"> |
+| Hızlı Matematik | <img src="docs/screenshots/math_light.png" width="180"> | <img src="docs/screenshots/math_dark.png" width="180"> |
+| İngilizce Kelime | <img src="docs/screenshots/english_light.png" width="180"> | <img src="docs/screenshots/english_dark.png" width="180"> |
+| Kuş Oyunu | <img src="docs/screenshots/bird_light.png" width="180"> | <img src="docs/screenshots/bird_dark.png" width="180"> |
+| Uzaylı Avı | <img src="docs/screenshots/alien_light.png" width="180"> | <img src="docs/screenshots/alien_dark.png" width="180"> |
+
+Görüntüler `tool/screenshots/` altındaki üreticiyle koddan alınır; test ortamında emoji fontu olmadığı için emojiler kutu olarak görünür (cihazda normaldir).
 
 ## Katkı
 

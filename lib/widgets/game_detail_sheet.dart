@@ -14,7 +14,8 @@ import '../theme/app_theme.dart';
 /// [game] için detay alt sayfasını açar (Figma 2.1).
 ///
 /// Sayfada oyunun rekoru, oynanma sayısı, kuralları, (İngilizce Kelime
-/// için) kategori seçimi ve (Hızlı Matematik için) zorluk seçimi bulunur. "Oyna" düğmesi sayfayı kapatıp oyunu açar.
+/// için) kategori seçimi ve (Hızlı Matematik için) zorluk seçimi bulunur.
+/// "Oyna" düğmesi sayfayı kapatıp oyunu açar.
 Future<void> showGameDetailSheet(BuildContext context, GameId game) =>
     showModalBottomSheet<void>(
       context: context,
