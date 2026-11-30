@@ -12,6 +12,8 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] Splash ekranı — `feature/rozerin-splash-menu`
 - [x] Ana menü + `widgets/game_card.dart` (ad, simge, en yüksek skor — FG-1, FG-2)
 - [x] Ayarlar alt sayfası: tema modu, titreşim, skorları sıfırlama (Figma 8.4)
+- [x] Oyun detay alt sayfası: rekor, oynanma sayısı, kurallar, kelime kategorisi seçimi (Figma 2.1)
+- [x] 2048 ve İngilizce Kelime ekranları menüye bağlandı (`screens/game_routes.dart`)
 
 ### Oyunlar
 - [ ] **2048** — `logic/game_2048_logic.dart` + `screens/game_2048_screen.dart` — `feature/rozerin-2048`

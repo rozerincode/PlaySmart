@@ -12,8 +12,8 @@ import '../models/game_id.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_card.dart';
+import '../widgets/game_detail_sheet.dart';
 import '../widgets/settings_sheet.dart';
-import 'game_routes.dart';
 
 /// Ana menü: özet istatistikler ve beş oyunun kartları (FG-1, FG-2).
 ///
@@ -33,7 +33,7 @@ class HomeScreen extends StatelessWidget {
     if (context.read<SettingsController>().hapticsEnabled) {
       HapticFeedback.selectionClick();
     }
-    Navigator.of(context).push(gameRoute(game));
+    showGameDetailSheet(context, game);
   }
 
   @override
