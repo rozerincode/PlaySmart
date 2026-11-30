@@ -17,6 +17,7 @@ import 'package:playsmart/repository/local_score_repository.dart';
 import 'package:playsmart/screens/english_screen.dart';
 import 'package:playsmart/screens/game_2048_screen.dart';
 import 'package:playsmart/screens/home_screen.dart';
+import 'package:playsmart/widgets/countdown_overlay.dart';
 import 'package:playsmart/widgets/game_2048_board.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,6 +43,17 @@ Future<void> _openFromMenu(WidgetTester tester, GameId game) async {
   // kare ürettiği için zamanı soru süresi dolana kadar ileri sarar.
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
+  // 3-2-1-Başla! geri sayımı: canlı test bağlamında süre gerçek saatle
+  // aktığı için sabit bir süre yerine katman kaybolana kadar beklenir.
+  expect(find.byType(CountdownOverlay), findsOneWidget);
+  for (
+    var i = 0;
+    i < 100 && find.byType(CountdownOverlay).evaluate().isNotEmpty;
+    i++
+  ) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(find.byType(CountdownOverlay), findsNothing);
 }
 
 /// Ekrandaki Türkçe kelimeyi bulup doğru İngilizce şıkka dokunur.
@@ -78,7 +90,12 @@ void main() {
     }
     expect(tester.takeException(), isNull);
 
+    // Oyun sürerken geri tuşu oyunu kapatmaz, duraklatır.
     await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Oyun Duraklatıldı'), findsOneWidget);
+
+    await tester.tap(find.text('Ana Menüye Dön'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
   });
@@ -94,12 +111,17 @@ void main() {
         await _answerCorrectly(tester);
       }
 
-      // Hepsi doğru: 10+10+20+20+20+30+30+30+30+30 = 230.
-      expect(find.text('Skorun'), findsOneWidget);
+      // Skor sayacı ve konfeti bitsin.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 5));
+
+      // Hepsi doğru: 10+10+20+20+20+30+30+30+30+30 = 230; ilk oyun = rekor.
+      expect(find.text('Yeni Rekor! 🎉'), findsOneWidget);
       expect(find.text('230'), findsOneWidget);
+      expect(find.text('10/10'), findsOneWidget);
       expect(find.text('Hepsi doğru, harika! 🎉'), findsOneWidget);
 
-      await tester.pageBack();
+      await tester.tap(find.text('Ana Menü'));
       await tester.pumpAndSettle();
       expect(find.text('Rekor 230'), findsOneWidget);
 
