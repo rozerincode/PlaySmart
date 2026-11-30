@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/game_id.dart';
 import '../models/word_pair.dart';
+import 'alien_screen.dart';
 import 'coming_soon_screen.dart';
 import 'english_screen.dart';
 import 'game_2048_screen.dart';
@@ -18,7 +19,7 @@ Widget gameScreenFor(GameId game, {WordCategory? category}) => switch (game) {
   GameId.math => ComingSoonScreen(game: game),
   GameId.english => EnglishScreen(category: category),
   GameId.bird => ComingSoonScreen(game: game),
-  GameId.alien => ComingSoonScreen(game: game),
+  GameId.alien => const AlienScreen(),
 };
 
 /// [game] oyununun ekranına geçiş rotası.
