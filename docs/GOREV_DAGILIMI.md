@@ -18,7 +18,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [ ] **İngilizce Kelime** — `logic/english_logic.dart` + `data/words.dart` (100+ kelime) + ekran — `feature/rozerin-kelime`
 
 ### Testler
-- [ ] `test/logic/game_2048_logic_test.dart`
+- [x] `test/logic/game_2048_logic_test.dart`
 - [ ] `test/logic/english_logic_test.dart`
 
 ### Figma
