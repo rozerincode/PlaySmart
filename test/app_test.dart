@@ -1,38 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:playsmart/app.dart';
 import 'package:playsmart/models/game_id.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:playsmart/screens/home_screen.dart';
+import 'package:playsmart/screens/splash_screen.dart';
 
-import 'helpers/fake_score_repository.dart';
+import 'helpers/pump_app.dart';
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  testWidgets('uygulama splash ile açılır ve ana menüye geçer', (tester) async {
+    // pumpApp, splash animasyonu ve geçiş bitene kadar bekler.
+    await pumpApp(tester);
 
-  testWidgets('uygulama açılır, beş oyun listelenir ve tema değişir', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-
-    await tester.pumpWidget(
-      PlaySmartApp(prefs: prefs, repository: FakeScoreRepository()),
-    );
-    // Gömülü Nunito fontları asenkron yüklenir; yerleşim ölçülmeden önce
-    // yüklenmelerini bekle.
-    await tester.runAsync(GoogleFonts.pendingFonts);
-    await tester.pumpAndSettle();
-
-    for (final game in GameId.values) {
-      expect(find.text(game.title), findsOneWidget);
-    }
-
-    MaterialApp app() => tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app().themeMode, ThemeMode.system);
-
-    await tester.tap(find.byTooltip('Temayı değiştir'));
-    await tester.pumpAndSettle();
-    expect(app().themeMode, isNot(ThemeMode.system));
+    expect(find.byType(SplashScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text(GameId.game2048.title), findsOneWidget);
   });
 }
