@@ -1,0 +1,157 @@
+import 'package:confetti/confetti.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:playsmart/models/game_id.dart';
+import 'package:playsmart/widgets/game_over_dialog.dart';
+
+import '../helpers/themed_harness.dart';
+
+void main() {
+  Future<List<GameOverAction>> openDialog(
+    WidgetTester tester, {
+    int score = 860,
+    int previousBest = 1480,
+    bool isNewRecord = false,
+    List<GameOverStat> stats = const [],
+    bool dark = false,
+  }) async {
+    final results = <GameOverAction>[];
+    await pumpThemed(
+      tester,
+      DialogLauncher<GameOverAction>(
+        open: (context) => showGameOverDialog(
+          context,
+          game: GameId.alien,
+          score: score,
+          previousBest: previousBest,
+          isNewRecord: isNewRecord,
+          stats: stats,
+        ),
+        onResult: results.add,
+      ),
+      dark: dark,
+    );
+    await tester.tap(find.text('aç'));
+    // Skor sayacı ve konfeti bitsin.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 5));
+    return results;
+  }
+
+  ConfettiController confettiOf(WidgetTester tester) => tester
+      .widget<ConfettiWidget>(find.byType(ConfettiWidget))
+      .confettiController;
+
+  testWidgets('normal bitiş: "Oyun Bitti", skor ve rekor gösterilir', (
+    tester,
+  ) async {
+    await openDialog(tester);
+
+    expect(find.text('Oyun Bitti'), findsOneWidget);
+    expect(find.text('860'), findsOneWidget);
+    expect(find.text('Rekor: 1480'), findsOneWidget);
+    expect(find.byIcon(Icons.emoji_events_rounded), findsNothing);
+    expect(find.byIcon(GameId.alien.icon), findsOneWidget);
+  });
+
+  testWidgets('normal bitişte konfeti patlamaz', (tester) async {
+    await pumpThemed(
+      tester,
+      const GameOverDialog(
+        game: GameId.alien,
+        score: 10,
+        previousBest: 50,
+        isNewRecord: false,
+      ),
+    );
+    expect(confettiOf(tester).state, ConfettiControllerState.stopped);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('yeni rekor: başlık, kupa, eski rekor ve konfeti', (
+    tester,
+  ) async {
+    await pumpThemed(
+      tester,
+      const GameOverDialog(
+        game: GameId.alien,
+        score: 1480,
+        previousBest: 1250,
+        isNewRecord: true,
+      ),
+    );
+
+    expect(find.text('Yeni Rekor! 🎉'), findsOneWidget);
+    expect(find.text('Eski rekor: 1250'), findsOneWidget);
+    expect(find.byIcon(Icons.emoji_events_rounded), findsOneWidget);
+    expect(confettiOf(tester).state, ConfettiControllerState.playing);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('1480'), findsOneWidget);
+  });
+
+  testWidgets('ilk oyunda rekor kırılınca "İlk rekorun!" yazar', (
+    tester,
+  ) async {
+    await openDialog(tester, score: 40, previousBest: 0, isNewRecord: true);
+    expect(find.text('İlk rekorun!'), findsOneWidget);
+  });
+
+  testWidgets('istatistik kartları gösterilir', (tester) async {
+    await openDialog(
+      tester,
+      stats: const [
+        GameOverStat(label: 'Doğru', value: '12/14'),
+        GameOverStat(label: 'En uzun seri', value: '7', icon: Icons.bolt),
+        GameOverStat(label: 'Süre', value: '1:12'),
+      ],
+    );
+
+    for (final text in [
+      'Doğru',
+      '12/14',
+      'En uzun seri',
+      '7',
+      'Süre',
+      '1:12',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('"Tekrar Oyna" playAgain döner', (tester) async {
+    final results = await openDialog(tester);
+    await tester.tap(find.text('Tekrar Oyna'));
+    await tester.pumpAndSettle();
+
+    expect(results, [GameOverAction.playAgain]);
+    expect(find.byType(GameOverDialog), findsNothing);
+  });
+
+  testWidgets('"Ana Menü" home döner', (tester) async {
+    final results = await openDialog(tester);
+    await tester.tap(find.text('Ana Menü'));
+    await tester.pumpAndSettle();
+
+    expect(results, [GameOverAction.home]);
+  });
+
+  testWidgets('geri tuşu ana menüye dönmek sayılır', (tester) async {
+    final results = await openDialog(tester);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    expect(results, [GameOverAction.home]);
+  });
+
+  testWidgets('koyu temada taşma olmadan çizilir', (tester) async {
+    await openDialog(
+      tester,
+      dark: true,
+      isNewRecord: true,
+      stats: const [GameOverStat(label: 'Kaçan', value: '3')],
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
