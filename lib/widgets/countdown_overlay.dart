@@ -12,6 +12,11 @@ import '../theme/app_colors.dart';
 /// 1.4 kat büyüklükten normale küçülerek belirir (Figma §8.1). Geri sayım
 /// bitince [onFinished] bir kez çağrılır; oyun zamanlayıcısı orada başlatılır.
 ///
+/// Uygulama ön plandan çıkarsa (gelen arama, bildirim paneli, ana ekran)
+/// geri sayım durur ve uygulama geri geldiğinde baştan başlar. Böylece oyun
+/// oyuncu yokken başlamaz ve uzun bir aradan sonra geri sayım atlanmaz
+/// (FG-3, FG-5).
+///
 /// ```dart
 /// Stack(
 ///   children: [
@@ -56,7 +61,7 @@ class CountdownOverlay extends StatefulWidget {
 }
 
 class _CountdownOverlayState extends State<CountdownOverlay>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   /// Adım sayısı: from, from-1, ..., 1 ve "Başla!".
   late final int _steps = widget.from + 1;
 
@@ -72,13 +77,36 @@ class _CountdownOverlayState extends State<CountdownOverlay>
   @override
   void initState() {
     super.initState();
-    _controller.forward();
+    WidgetsBinding.instance.addObserver(this);
+    final state = WidgetsBinding.instance.lifecycleState;
+    // Uygulama arka plandayken açılırsa geri sayım öne gelince başlar.
+    if (state == null || state == AppLifecycleState.resumed) {
+      _controller.forward();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_controller.isCompleted) return;
+    switch (state) {
+      case AppLifecycleState.resumed:
+        if (!_controller.isAnimating) _controller.forward(from: 0);
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        // Durdur ve başa sar; dönüşte 3'ten yeniden sayılır.
+        _controller.reset();
+        if (_current != widget.from) setState(() => _current = widget.from);
+      case AppLifecycleState.detached:
+        break;
+    }
   }
 
   /// Denetleyicinin değerinden şu anki adımın sırası (0..from).
