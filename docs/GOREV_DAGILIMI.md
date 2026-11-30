@@ -57,7 +57,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 ## Ortak (birlikte)
 
 - [ ] Uygulama ikonu (`flutter_launcher_icons`)
-- [ ] Entegrasyon testi (`integration_test/`) — menüden oyun açma akışı
+- [x] Entegrasyon testi (`integration_test/app_flow_test.dart`) — menüden oyun açma, oynama ve kalıcı skor kaydı akışı
 - [ ] README: ekran görüntüleri, kurulum, mimari
 - [ ] Rapor: Figma linki, test çıktısı, ekran görüntüleri, karşılaşılan zorluklar, sonuç bölümleri
 
