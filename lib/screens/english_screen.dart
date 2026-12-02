@@ -484,13 +484,8 @@ class _WordCard extends StatelessWidget {
                   key: ValueKey(word),
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'Türkçesi',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.8),
-                      ),
-                    ),
-                    SizedBox(height: context.sp(6)),
+                    _WordPicture(word: word, size: context.sp(140)),
+                    SizedBox(height: context.sp(10)),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -530,6 +525,54 @@ class _WordCard extends StatelessWidget {
               child: _FloatingText(key: ValueKey(word), text: '+$gain'),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kelimenin elle çizim resmi: kâğıt kart, mürekkep çerçeve ve sert gölge.
+///
+/// Kart, elle yapıştırılmış gibi kelimeye göre hafifçe sağa ya da sola eğik
+/// durur. Görsel bulunamazsa yer kaplamaz.
+class _WordPicture extends StatelessWidget {
+  const _WordPicture({required this.word, required this.size});
+
+  final WordPair word;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = context.sp(2);
+    return Semantics(
+      image: true,
+      label: '${word.turkish} resmi',
+      child: Transform.rotate(
+        angle: word.english.length.isEven ? -0.035 : 0.035,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: AppColors.paper,
+            borderRadius: BorderRadius.circular(context.sp(16)),
+            border: Border.all(color: AppColors.ink, width: border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.ink.withValues(alpha: 0.9),
+                offset: Offset(border * 2, border * 2),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(context.sp(16) - border),
+            child: Image.asset(
+              word.imageAsset,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -757,6 +800,18 @@ class _MistakesReview extends StatelessWidget {
             ),
             child: Row(
               children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusS),
+                  child: Image.asset(
+                    word.imageAsset,
+                    width: context.sp(40),
+                    height: context.sp(40),
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+                SizedBox(width: gap * 0.75),
                 Expanded(
                   child: Text(word.turkish, style: theme.textTheme.titleMedium),
                 ),

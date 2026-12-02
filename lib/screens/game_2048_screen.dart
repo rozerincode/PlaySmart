@@ -16,6 +16,7 @@ import '../theme/app_theme.dart';
 import '../widgets/countdown_overlay.dart';
 import '../widgets/game_2048_board.dart';
 import '../widgets/game_over_dialog.dart';
+import '../widgets/mascot.dart';
 import '../widgets/pause_dialog.dart';
 
 //// 2048 oyun ekranı (rapor §5.1).
@@ -54,6 +55,11 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
   bool _paused = false;
   int _lastGain = 0;
   int _gainKey = 0;
+
+  /// Son hamlede oluşan en az [_cheerTile] değerindeki en büyük taş; yoksa 0.
+  /// Civciv bu taşı görünce sevinir.
+  int _bigTile = 0;
+  static const int _cheerTile = 64;
   bool _recorded = false;
   bool _winShown = false;
   Timer? _gameOverTimer;
@@ -69,6 +75,12 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
     super.initState();
     _logic.addListener(_onLogicChanged);
     if (!_counting) _stopwatch.start();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    unawaited(Mascot.precache(context, MascotCharacter.chick));
   }
 
   @override
@@ -156,6 +168,11 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
 
   void _onMoved({required bool merged}) {
     final gain = _logic.vanishedTiles.fold(0, (sum, t) => sum + t.value * 2);
+    final biggest = _logic.vanishedTiles.fold(
+      0,
+      (m, t) => t.value * 2 > m ? t.value * 2 : m,
+    );
+    _bigTile = biggest >= _cheerTile ? biggest : 0;
     if (gain > 0) {
       _lastGain = gain;
       _gainKey++;
@@ -193,6 +210,7 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
     _recorded = false;
     _winShown = false;
     _lastGain = 0;
+    _bigTile = 0;
     _counting = widget.showCountdown;
     _stopwatch.reset();
     if (!_counting) _stopwatch.start();
@@ -251,8 +269,9 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // İpucu satırına yer bırakarak en büyük kare tahta.
-                        final hintSpace = gap + context.sp(40);
+                        // Civciv satırına yer bırakarak en büyük kare tahta.
+                        final mascotSize = context.sp(76);
+                        final hintSpace = gap + mascotSize;
                         final side = (constraints.maxHeight - hintSpace).clamp(
                           0.0,
                           constraints.maxWidth,
@@ -268,17 +287,20 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
                               ),
                             ),
                             SizedBox(height: gap),
-                            Text(
-                              _isOver
+                            Mascot(
+                              character: MascotCharacter.chick,
+                              mood: _isOver
+                                  ? MascotMood.sad
+                                  : _bigTile > 0
+                                  ? MascotMood.happy
+                                  : MascotMood.neutral,
+                              reactionKey: _bigTile > 0 ? _gainKey : null,
+                              size: mascotSize,
+                              message: _isOver
                                   ? 'Hamle kalmadı'
+                                  : _bigTile > 0
+                                  ? '${Format.score(_bigTile)}! Süpersin!'
                                   : 'Taşları kaydırmak için ekranı sürükle',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
                             ),
                           ],
                         );

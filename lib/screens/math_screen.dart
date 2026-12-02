@@ -18,6 +18,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/countdown_overlay.dart';
 import '../widgets/game_over_dialog.dart';
+import '../widgets/mascot.dart';
 import '../widgets/pause_dialog.dart';
 
 /// Hızlı Matematik oyun ekranı (rapor §5.2, Figma §5).
@@ -80,6 +81,12 @@ class _MathScreenState extends State<MathScreen>
     super.initState();
     _logic.addListener(_onLogicChanged);
     if (!_counting) _start();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    unawaited(Mascot.precache(context, MascotCharacter.owl));
   }
 
   @override
@@ -369,9 +376,14 @@ class _GameView extends StatelessWidget {
             question: logic.currentQuestion,
             number: logic.questionNumber,
             revealed: logic.isAnswered,
-            timedOut: logic.isTimedOut,
             gain: logic.isCorrect == true ? logic.lastPoints : 0,
             eventId: event?.id,
+            mood: switch (logic.isCorrect) {
+              null => MascotMood.neutral,
+              true => MascotMood.happy,
+              false => MascotMood.sad,
+            },
+            message: _mascotMessage(logic),
           ),
         ),
         SizedBox(height: gap * 1.25),
@@ -390,6 +402,15 @@ class _GameView extends StatelessWidget {
     );
   }
 }
+
+/// Baykuşun o anki durumda söylediği kısa söz.
+String _mascotMessage(MathLogic logic) => switch (logic.isCorrect) {
+  null => 'Düşün bakalım…',
+  true when logic.multiplier > 1 => 'Süpersin! x${logic.multiplier}',
+  true => 'Harika!',
+  false when logic.isTimedOut => 'Süre doldu!',
+  false => 'Doğrusu ${logic.currentQuestion.answer}',
+};
 
 /// Kalan canlar: dolu kalpler ve kırılmış kalpler (Figma §5).
 class _Hearts extends StatelessWidget {
@@ -577,17 +598,19 @@ class _QuestionCard extends StatelessWidget {
     required this.question,
     required this.number,
     required this.revealed,
-    required this.timedOut,
     required this.gain,
     required this.eventId,
+    required this.mood,
+    required this.message,
   });
 
   final MathQuestion question;
   final int number;
   final bool revealed;
-  final bool timedOut;
   final int gain;
   final int? eventId;
+  final MascotMood mood;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -618,7 +641,9 @@ class _QuestionCard extends StatelessWidget {
               ),
             ),
           ),
-          Center(
+          Align(
+            // Alt kısım baykuşa ayrılır.
+            alignment: const Alignment(0, -0.35),
             // Kısa ekranlarda (yatay telefon) içerik taşmak yerine küçülür.
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -643,35 +668,19 @@ class _QuestionCard extends StatelessWidget {
               ),
             ),
           ),
-          if (timedOut)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.sp(12),
-                  vertical: context.sp(4),
-                ),
-                decoration: BoxDecoration(
-                  color: white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(AppTheme.radiusXL),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.timer_off_rounded,
-                      color: white,
-                      size: context.sp(18),
-                    ),
-                    SizedBox(width: context.sp(6)),
-                    Text(
-                      'Süre doldu!',
-                      style: theme.textTheme.labelLarge?.copyWith(color: white),
-                    ),
-                  ],
-                ),
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Mascot(
+                character: MascotCharacter.owl,
+                mood: mood,
+                // Her yeni olayda (art arda doğrular dahil) yeniden zıplar.
+                reactionKey: eventId,
+                size: math.min(constraints.maxHeight * 0.48, context.sp(96)),
+                message: message,
               ),
             ),
+          ),
           if (gain > 0)
             Align(
               alignment: Alignment.topRight,

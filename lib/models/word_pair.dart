@@ -42,6 +42,13 @@ class WordPair {
   /// Kelimenin kategorisi.
   final WordCategory category;
 
+  /// Kelimeyi anlatan elle çizim illüstrasyonun asset yolu.
+  ///
+  /// Görseller yerel Stable Diffusion ile üretildi
+  /// (bkz. `tool/illustrations/README.md`); her İngilizce kelimenin bir
+  /// görseli olduğu test ile doğrulanır.
+  String get imageAsset => 'assets/images/words/$english.webp';
+
   @override
   bool operator ==(Object other) =>
       other is WordPair &&

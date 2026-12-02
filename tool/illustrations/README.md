@@ -60,3 +60,29 @@ için görseller `BirdSprites` ile bir kez çözülüp tuvale basılır; yüklen
 - LoRA her nesneye yüz ve bacak ekleme eğilimindedir; solucan ve tohum gibi
   basit nesnelerde kaba bir taslaktan img2img daha iyi sonuç verir.
 - Prompt'ta yazı/marka istenmez; SD bozuk harf ve logo üretir.
+
+## Maskotlar — `assets/images/mascot/`
+
+Hızlı Matematik'te gözlüklü baykuş, 2048'de civciv soruya/hamleye göre ifade
+değiştirir (`lib/widgets/mascot.dart`). Kuştaki yöntemle: önce normal ifade
+txt2img (1024², sticker), sonra mutlu/üzgün ifadeler normal görselin üzerine
+elle çizilmiş kapalı göz yayları + açık ağız ya da kaş + gözyaşı taslağından
+img2img (güç 0.4). Üç ifade ortak bir kutuya kırpılır ki geçişte boyut zıplamasın.
+
+| Dosya | Yöntem | Tohum | Prompt (özet) |
+|---|---|---|---|
+| `owl_neutral.webp` | txt2img 1024² | 6101 | cute round chubby little brown owl with big round glasses, orange beak and feet |
+| `owl_happy.webp` | img2img taslak, güç 0.4 | 6802 | overjoyed laughing owl, happy closed eyes, open smiling beak |
+| `owl_sad.webp` | img2img taslak, güç 0.4 | 6801 | sad crying owl, sad eyebrows, blue tears |
+| `chick_neutral.webp` | txt2img 1024² | 7100 | cute round fluffy little yellow baby chick, small orange beak, tiny wings |
+| `chick_happy.webp` | img2img taslak, güç 0.42 | 6701 | overjoyed laughing chick, happy closed eyes, open smiling beak |
+| `chick_sad.webp` | img2img taslak, güç 0.42 | 6700 | sad crying chick, sad eyebrows, blue tears |
+
+## İngilizce Kelime — `assets/images/words/`
+
+125 kelimenin her biri için bir görsel; prompt ve tohumlar
+[`word_prompts.py`](word_prompts.py) içinde. Her kelime için 3–4 aday üretilip
+elle seçildi; bozuk nesne (kırık makas, fazla parmak), anlamsız yazı ya da
+marka/logo içeren adaylar elendi. Renkler kategorisi
+[`tint_colors.py`](tint_colors.py) ile tek bir boya lekesinden birebir renge
+boyandı.

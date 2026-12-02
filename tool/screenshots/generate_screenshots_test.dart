@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:playsmart/app.dart';
+import 'package:playsmart/data/words.dart';
 import 'package:playsmart/logic/alien_logic.dart';
 import 'package:playsmart/logic/bird_logic.dart';
 import 'package:playsmart/logic/game_2048_logic.dart';
@@ -31,6 +32,7 @@ import 'package:playsmart/screens/home_screen.dart';
 import 'package:playsmart/screens/math_screen.dart';
 import 'package:playsmart/widgets/bird_sprites.dart';
 import 'package:playsmart/widgets/game_detail_sheet.dart';
+import 'package:playsmart/widgets/mascot.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Figma çerçevesi (390 x 844), 2x çözünürlükte.
@@ -53,6 +55,9 @@ final List<String> _illustrations = [
   BirdSprites.backdrop(dark: true),
   for (final kind in ['blob', 'antenna', 'golden', 'space'])
     'assets/images/alien/$kind.webp',
+  for (final character in MascotCharacter.values)
+    for (final mood in MascotMood.values) Mascot.asset(character, mood),
+  for (final word in words) word.imageAsset,
 ];
 
 /// FontManifest'teki bütün fontları (Nunito + Material simgeleri) yükler;
