@@ -1,9 +1,11 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/bird_logic.dart';
 import '../theme/bird_palette.dart';
+import 'bird_sprites.dart';
 
 /// Kuşun hareketinden türetilen, yalnızca görsel amaçlı durum.
 ///
@@ -42,6 +44,11 @@ class BirdMotion {
 /// Kuş Oyunu sahnesini tek bir tuvalde çizer: gökyüzü, bulutlar (koyu temada
 /// yıldızlar), düşen nesneler, çimen şeridi ve kuş.
 ///
+/// [sprites] yüklendiğinde kuş ve nesneler elle çizilmiş görsellerle basılır;
+/// gökyüzü ve çimen ise ekranın arkasındaki illüstrasyondan gelir. Görseller
+/// henüz çözülmemişken (ilk kareler, widget testleri) sahne vektörel
+/// çizimlerle kurulur.
+///
 /// [logic] her karede değiştiği için painter doğrudan onu dinler
 /// (`repaint`); böylece oyun döngüsü widget ağacını yeniden kurmadan yalnızca
 /// bu katmanı yeniden çizer ve 60 fps akıcılık korunur. Bütün ölçüler tuval
@@ -52,6 +59,7 @@ class BirdScenePainter extends CustomPainter {
     required this.logic,
     required this.motion,
     required this.dark,
+    this.sprites,
   }) : super(repaint: logic);
 
   /// Çizilen oyunun mantığı.
@@ -62,6 +70,9 @@ class BirdScenePainter extends CustomPainter {
 
   /// Koyu tema kullanılıyorsa true.
   final bool dark;
+
+  /// Elle çizilmiş görseller; null ise vektörel çizim kullanılır.
+  final BirdSprites? sprites;
 
   /// Çimen şeridinin üst kenarı (oyun alanı yüksekliğine oranla).
   static const double groundTop = 0.9;
@@ -94,20 +105,96 @@ class BirdScenePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = logic.elapsed.inMicroseconds / 1e6;
-    _paintSky(canvas, size, t);
+    final sprites = this.sprites;
+    if (sprites == null) _paintSky(canvas, size, t);
     final unit = math.min(size.width, size.height);
     final itemRadius = unit * BirdLogic.itemSize * itemScale / 2;
     for (final item in logic.items) {
-      _paintItem(
-        canvas,
-        Offset(item.x * size.width, item.y * size.height),
-        itemRadius,
-        item.kind,
-        math.sin(t * 3 + item.id) * 0.3,
-      );
+      final center = Offset(item.x * size.width, item.y * size.height);
+      final angle = math.sin(t * 3 + item.id) * 0.3;
+      if (sprites == null) {
+        _paintItem(canvas, center, itemRadius, item.kind, angle);
+      } else {
+        _paintSprite(
+          canvas,
+          sprites.food(item.kind),
+          center,
+          itemRadius * 2,
+          angle,
+        );
+      }
     }
-    _paintGround(canvas, size);
-    _paintBird(canvas, size, t);
+    if (sprites == null) {
+      _paintGround(canvas, size);
+      _paintBird(canvas, size, t);
+    } else {
+      _paintBirdSprite(canvas, size, t, sprites);
+    }
+  }
+
+  // ------------------------------------------------------------ Görseller --
+
+  /// [image] görselini en boy oranını koruyarak [box] boyutlu kareye sığdırır
+  /// ve [center] etrafında [angle] kadar döndürerek çizer.
+  void _paintSprite(
+    Canvas canvas,
+    ui.Image image,
+    Offset center,
+    double box,
+    double angle,
+  ) {
+    final scale = box / math.max(image.width, image.height);
+    final w = image.width * scale;
+    final h = image.height * scale;
+    canvas
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..rotate(angle)
+      ..drawImageRect(
+        image,
+        Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+        Rect.fromCenter(center: Offset.zero, width: w, height: h),
+        Paint()..filterQuality = FilterQuality.medium,
+      )
+      ..restore();
+  }
+
+  /// Kuşu ifadesine uygun görselle çizer; ayakları çimen çizgisine basar.
+  void _paintBirdSprite(
+    Canvas canvas,
+    Size size,
+    double t,
+    BirdSprites sprites,
+  ) {
+    final image = sprites.bird(logic.mood);
+    // Görselin yüksekliği kuşun çarpışma kutusundan biraz büyüktür; ayaklar
+    // ve tüyler kutunun dışına taşar.
+    final height = BirdLogic.birdHeight * size.height * 1.45;
+    final width = height * image.width / image.height;
+    final feet = groundTop * size.height + height * 0.04;
+    final hop = logic.mood == BirdMood.happy
+        ? -height * 0.08 * math.sin(t * 18).abs()
+        : 0.0;
+
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(logic.birdX * size.width, feet),
+        width: width * 0.7,
+        height: height * 0.1,
+      ),
+      Paint()..color = BirdPalette.shadow,
+    );
+    canvas
+      ..save()
+      ..translate(logic.birdX * size.width, feet + hop)
+      ..rotate(motion.tilt)
+      ..drawImageRect(
+        image,
+        Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+        Rect.fromLTWH(-width / 2, -height, width, height),
+        Paint()..filterQuality = FilterQuality.medium,
+      )
+      ..restore();
   }
 
   // ---------------------------------------------------------------- Sahne --
@@ -681,5 +768,6 @@ class BirdScenePainter extends CustomPainter {
   bool shouldRepaint(BirdScenePainter oldDelegate) =>
       oldDelegate.logic != logic ||
       oldDelegate.motion != motion ||
-      oldDelegate.dark != dark;
+      oldDelegate.dark != dark ||
+      oldDelegate.sprites != sprites;
 }

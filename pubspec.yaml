@@ -35,6 +35,8 @@ flutter:
     - assets/fonts/
     # Menü kartlarının elle çizim tarzı illüstrasyonları.
     - assets/images/games/
+    - assets/images/bird/
+    - assets/images/alien/
 
 # Uygulama ikonu: `dart run flutter_launcher_icons`
 # Kaynak PNG'ler tool/icon/generate_icon_test.dart ile üretilir.

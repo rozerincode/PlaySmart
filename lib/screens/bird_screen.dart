@@ -16,6 +16,7 @@ import '../models/game_id.dart';
 import '../models/game_score.dart';
 import '../theme/app_colors.dart';
 import '../widgets/bird_scene_painter.dart';
+import '../widgets/bird_sprites.dart';
 import '../widgets/countdown_overlay.dart';
 import '../widgets/game_over_dialog.dart';
 import '../widgets/pause_dialog.dart';
@@ -39,14 +40,23 @@ class BirdScreen extends StatefulWidget {
   /// [logic] verilmezse yeni bir oyun başlatılır; testlerde tohumlu bir
   /// [BirdLogic] vermek için kullanılır. Verilen mantık nesnesinin ömrünü
   /// çağıran yönetir. [showCountdown] false ise oyun geri sayımsız başlar
-  /// (testlerde kullanılır).
-  const BirdScreen({super.key, this.logic, this.showCountdown = true});
+  /// (testlerde kullanılır). [sprites] verilirse görseller yeniden
+  /// yüklenmez; ömrünü çağıran yönetir.
+  const BirdScreen({
+    super.key,
+    this.logic,
+    this.showCountdown = true,
+    this.sprites,
+  });
 
   /// Dışarıdan verilen oyun mantığı (opsiyonel).
   final BirdLogic? logic;
 
   /// Oyun (ve her yeniden başlatma) öncesi geri sayım gösterilsin mi.
   final bool showCountdown;
+
+  /// Önceden çözülmüş görseller (opsiyonel; testler ve ekran görüntüleri).
+  final BirdSprites? sprites;
 
   /// Son can gittikten sonra oyun sonu ekranı açılmadan önceki bekleme;
   /// oyuncu üzgün kuşu görebilsin diye.
@@ -81,6 +91,8 @@ class _BirdScreenState extends State<BirdScreen>
   int _shownLives = BirdLogic.maxLives;
   int _hitKey = 0;
   Timer? _gameOverTimer;
+  late BirdSprites? _sprites = widget.sprites;
+  late bool _spritesRequested = widget.sprites != null;
 
   bool get _isOver => _logic.isGameOver;
 
@@ -99,7 +111,21 @@ class _BirdScreenState extends State<BirdScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_spritesRequested) return;
+    _spritesRequested = true;
+    unawaited(
+      BirdSprites.load(DefaultAssetBundle.of(context)).then((sprites) {
+        if (!mounted) return sprites.dispose();
+        setState(() => _sprites = sprites);
+      }),
+    );
+  }
+
+  @override
   void dispose() {
+    if (widget.sprites == null) _sprites?.dispose();
     _gameOverTimer?.cancel();
     _ticker.dispose();
     _logic.removeListener(_onLogicChanged);
@@ -375,9 +401,26 @@ class _BirdScreenState extends State<BirdScreen>
   /// Sürüklenebilir oyun alanı; kötü nesnede sarsılır ve kırmızı parlar.
   Widget _buildPlayfield(Size size, bool dark) {
     final scene = RepaintBoundary(
-      child: CustomPaint(
-        size: size,
-        painter: BirdScenePainter(logic: _logic, motion: _motion, dark: dark),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Çimen şeridi illüstrasyonun alt kenarındadır; kuş ona basar.
+          Image.asset(
+            BirdSprites.backdrop(dark: dark),
+            fit: BoxFit.cover,
+            alignment: Alignment.bottomCenter,
+            gaplessPlayback: true,
+          ),
+          CustomPaint(
+            size: size,
+            painter: BirdScenePainter(
+              logic: _logic,
+              motion: _motion,
+              dark: dark,
+              sprites: _sprites,
+            ),
+          ),
+        ],
       ),
     );
     return GestureDetector(
@@ -654,7 +697,7 @@ class _DragHint extends StatelessWidget {
         vertical: context.sp(6),
       ),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.28),
+        color: AppColors.ink.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(context.sp(999)),
       ),
       child: Row(
