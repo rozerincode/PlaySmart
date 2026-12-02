@@ -37,6 +37,8 @@ flutter:
     - assets/images/games/
     - assets/images/bird/
     - assets/images/alien/
+    - assets/images/mascot/
+    - assets/images/words/
 
 # Uygulama ikonu: `dart run flutter_launcher_icons`
 # Kaynak PNG'ler tool/icon/generate_icon_test.dart ile üretilir.

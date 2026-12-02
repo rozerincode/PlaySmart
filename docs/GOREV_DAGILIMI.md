@@ -58,6 +58,8 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 
 ## Ortak (birlikte)
 
+- [x] Elle çizim görseller: Kuş/Uzaylı sahneleri (#27), Matematik baykuşu ve 2048 civcivi maskotları,
+  İngilizce Kelime'de 125 kelimenin resmi — `widgets/mascot.dart`, `assets/images/{mascot,words}/` (Rozerin'in onayıyla)
 - [x] Uygulama ikonu (`flutter_launcher_icons`) + uygulama adı "PlaySmart" — kaynak: `tool/icon/generate_icon_test.dart`
 - [x] Entegrasyon testi (`integration_test/app_flow_test.dart`) — menüden oyun açma, oynama ve kalıcı skor kaydı akışı
 - [x] README: ekran görüntüleri, kurulum, mimari

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +38,15 @@ void main() {
         expect(w.english, matches(RegExp(r'^[a-z]+$')), reason: '$w');
         expect(w.turkish, w.turkish.toLowerCase(), reason: '$w');
       }
+    });
+
+    test('her kelimenin elle çizim görseli var', () {
+      for (final w in words) {
+        expect(File(w.imageAsset).existsSync(), isTrue, reason: '$w');
+      }
+      // Havuzda olmayan, unutulmuş görsel de kalmasın.
+      final files = Directory('assets/images/words').listSync().length;
+      expect(files, words.length);
     });
   });
 
