@@ -391,10 +391,11 @@ secondary text.
 gradient #FF6B6B → #E11D48 with the game's white glyph (calculator); title
 "Oyun Bitti"; score "860" in Nunito Black 64, color #E11D48; caption
 "Rekor: 1.480".
-Under the caption, a row of 2 equal stat cards (surface, radius 16,
-padding 12x8): a 20 px icon in the game color, value in Title/Large and a
-label in secondary text: check icon "23" / "Doğru" and bolt icon "9" /
-"En uzun seri".
+Under the caption, a row of 3 equal stat cards, 12 px apart (surface,
+radius 16, padding 12x8, centered): a 20 px icon in the game's main color,
+value in Title/Large Black and a label in secondary text: check-circle icon
+"23/26" / "Doğru", flame icon "9" / "En uzun seri", timer icon "3,4 sn" /
+"Ort. süre".
 Bottom, pinned: a full-width filled button (height 56, radius 16) in the
 game's main color with a replay icon and "Tekrar Oyna", then a full-width
 outlined button with a home icon and "Ana Menü" in brand purple.
