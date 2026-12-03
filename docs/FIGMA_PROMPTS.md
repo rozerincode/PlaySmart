@@ -406,23 +406,30 @@ Also make a variant (C) for the first ever game: like (A) but the caption is
 
 ```
 [ORTAK STİL BLOĞU]
-Settings bottom sheet over the dimmed home screen, surface color, top
-corners radius 32, drag handle. Title "Ayarlar" (Headline/Small).
-Rows:
-1) "Tema" with a 3-part segmented control below it:
-   "Sistem" | "Açık" | "Koyu" (selected segment brand #6C4CF1 at 15% fill
-   with a check icon).
-2) A switch row: title "Titreşim", subtitle "Oyunlarda dokunsal geri
-   bildirim" in secondary text, switch on the right (on = #6C4CF1).
-3) A full-width outlined button in error red with a trash icon:
-   "Skorları Sıfırla".
-Footer caption centered: "PlaySmart v1.0.0 · Rozerin Deveci & Bekir Alperen
-Aygün" in secondary text.
+Settings bottom sheet over the home screen dimmed with black 50%. Surface
+color, top corners radius 32, drag handle, content padding 8 left/right.
+Title "Ayarlar" (Headline/Small), 16 px from the left.
+Then Material 3 list rows (56–72 px tall, 16 px inner padding, 24 px
+leading icons in secondary text color):
+1) Row with palette icon and title "Tema" (Body/Large). Under it a
+   full-width 3-part outlined segmented button (height 40, fully rounded):
+   "Sistem" (auto-brightness icon), "Açık" (sun icon), "Koyu" (moon icon);
+   the selected segment has a light lavender fill and a check mark instead
+   of its icon.
+2) Switch row: vibration icon, title "Titreşim", subtitle "Oyunlarda
+   dokunsal geri bildirim" (Body/Medium, secondary), switch on the right
+   (on = brand #6C4CF1).
+3) Row with a restart icon and the title "Skorları Sıfırla", both in error
+   red #EF4444, title Bold.
+12 px gap, then a centered footer in Body/Small secondary text:
+"PlaySmart v1.0.0 · Rozerin Deveci & Bekir Alperen Aygün".
 Also make 2 extra frames:
-(a) confirmation dialog (radius 32): title "Skorları sıfırla", body
-"Tüm skorlar silinecek. Emin misin?", buttons "Vazgeç" (text) and
-"Sıfırla" (filled, error red);
-(b) a snackbar at the bottom: "Tüm skorlar sıfırlandı."
+(a) confirmation dialog (radius 28, surface color) with a warning icon on
+top, title "Skorları sıfırla", body "Tüm skorlar silinecek. Emin misin?",
+actions on the right: text button "Vazgeç" (brand purple) and filled button
+"Sıfırla" (error red, height 44);
+(b) the sheet closed, home screen with a dark snackbar at the bottom:
+"Tüm skorlar sıfırlandı."
 ```
 
 ## Kontrol listesi (Figma dosyası teslim öncesi)
