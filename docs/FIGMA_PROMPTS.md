@@ -191,14 +191,17 @@ Show one card in pressed state (scale 0.97).
 [ORTAK STİL BLOĞU]
 Bottom sheet over the home screen dimmed with black 50%. Sheet is the
 surface color, top corners radius 32, gray drag handle (40x5, radius 3).
-Header row: a 64 px rounded-square tile (radius 24) in the game's gradient
-with a white glyph, then the game name in Headline/Small and below it
-"Rekor 1.250 · 9 kez oynandı" in secondary text.
-Section title "Nasıl oynanır?" (Title/Medium Bold) and 4 numbered rule rows:
-a 32 px circle tinted with the game color at 15% holding the number in the
-game color, followed by the rule in Body/Large.
-Bottom: a full-width primary button (height 56, radius 16) in the game's
-gradient with a play icon and "Oyna".
+Content padding 20 left/right. Header row: a 64 px rounded-square tile
+(radius 16) in the game's gradient with a white 34 px glyph, 16 px gap, then
+the game name in Headline/Small and below it "Rekor 1.250 · 9 kez oynandı"
+in Body/Medium secondary text.
+24 px gap. Section title "Nasıl oynanır?" (Title/Medium Bold), 12 px gap,
+then 4 numbered rule rows (10 px apart): a 24 px circle filled with the
+game's main color at 15% holding the number (12 px Black) in the game's
+main color, 12 px gap, then the rule in Body/Large.
+24 px gap. Bottom: a full-width button (height 56, radius 16) with a
+left-to-right gradient of the game colors, a white play icon and "Oyna" in
+Title/Medium ExtraBold white.
 Make 3 variants:
 (a) "Hızlı Matematik", red. Rules:
  "Her soruda dört şıktan doğru sonucu seç; zor seviyede bölme de var."
@@ -206,15 +209,16 @@ Make 3 variants:
  "Yanlış cevap ya da süre dolması bir can götürür; 3 canın var."
  "Art arda doğrular x2, x3 puan çarpanı kazandırır."
  Then section "Zorluk" with outlined choice chips "Kolay", "Orta"
- (selected: red 15% fill + check icon), "Zor", and the caption
+ (selected: #E11D48 at 20% fill + check icon), "Zor", and the caption
  "Toplama, çıkarma, çarpma · iki basamaklı sayılar".
 (b) "İngilizce Kelime", blue. Rules:
  "Türkçe kelimenin İngilizce karşılığını dört şıktan bul."
  "Her soru için 12 saniyen var; oyun 10 sorudan oluşur."
  "Art arda doğrular x2, x3 puan çarpanı kazandırır."
  "Oyun sonunda yanlış yaptığın kelimeleri tekrar edebilirsin."
- Then section "Kategori" with chips "Karışık" (selected), "Hayvanlar",
- "Renkler", "Fiiller", "Nesneler", "Yiyecekler" wrapping onto 2 lines.
+ Then section "Kategori" with one horizontally scrolling row of chips
+ "Karışık" (selected, #2563EB at 20% + check icon), "Hayvanlar", "Renkler",
+ "Fiiller", "Nesneler", "Yiyecekler"; the row runs off the right edge.
 (c) "2048", orange-yellow, header "Henüz oynanmadı". Rules:
  "Ekranı kaydırarak tüm taşları o yöne it."
  "Aynı sayılar çarpışınca birleşir ve değeri ikiye katlanır."
