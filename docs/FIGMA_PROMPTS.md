@@ -57,8 +57,8 @@ PlaySmart is a mobile mini-games app (5 casual games) for university students.
 Style: clean modern "soft UI" combined with warm hand-drawn storybook
 illustrations. Large rounded corners, generous whitespace, no clutter.
 Signature detail: hero cards and speech bubbles have a 2 px dark "ink" outline
-#2B2140 and a hard offset shadow (0, 6 px, no blur) in the same ink color at
-~85% opacity, like a sticker. Plain surface cards have no outline.
+#2B2140 and a hard offset shadow (0, 5 px, no blur) in the same ink color at
+90% opacity, like a sticker. Plain surface cards have no outline.
 Font: Nunito only. Weights: Black 900 for big numbers and display text,
 ExtraBold 800 for titles, Bold 700 for subtitles, Regular/SemiBold for body.
 Frame: iPhone 390x844, 16 px side margins, 8 px spacing grid, respect safe areas.
@@ -98,14 +98,14 @@ Body/Medium 14 Regular, Label/Large 14 ExtraBold, Body/Small 12 Regular.
 4) Components (each as a component with variants):
 - Primary button: full width, height 56, radius 16, game gradient fill,
   white play icon + "Oyna" in Title/Medium ExtraBold.
-- Icon button: 48 px circle, fill brand primary at 15% opacity, dark icon
+- Icon button: 40 px circle, tonal light-lavender fill, dark icon
   (theme moon, settings gear).
 - "Sticker" card: radius 24, 2 px ink outline, hard ink offset shadow.
 - Score card: white surface, radius 24, caption label "SKOR" in secondary
   text with wide letter spacing, value "1.024" in Headline Black.
-- Record pill: dark translucent pill (black 25%), white trophy icon +
-  "Rekor 2.480".
-- Play circle: 56 px white circle with ink outline, play triangle in the
+- Record pill: ink #2B2140 at 35%, padding 10x4, white 14 px trophy icon +
+  "Rekor 2.480" in ExtraBold 12 white.
+- Play circle: 42 px white circle with 2 px ink outline, play triangle in the
   game color.
 - Answer option: white surface tile, radius 16, centered word in
   Headline/Small; 5 states: default, correct (#22C55E fill, white text,
@@ -150,22 +150,24 @@ Home screen (main menu). Light background is warm paper #FBF5E9
 (dark theme: #0E0F1F).
 Top row: left a two-line greeting, "Merhaba 👋" in secondary text
 (Title/Medium) and "Bugün ne oynuyoruz?" in Headline/Medium; right two
-48 px circular icon buttons filled with #6C4CF1 at 15%: a moon icon
+40 px circular tonal icon buttons (light lavender fill): a moon icon
 (dark theme: sun) and a settings gear.
 Below: a "sticker" summary card (radius 24, ink outline + hard ink offset
 shadow) with a diagonal gradient #6C4CF1 → #1B1340. Left: two stats in
-white, big number in Display Black over a label: "39" / "Toplam Oyun" and
+white, big number in Nunito Black 28 over a Body/Medium Bold label at
+white 75%: "39" / "Toplam Oyun" and
 "5/5" / "Oynanan". Right: a large #FFC233 trophy icon.
 Section title "Oyunlar" (Headline/Small).
-Then a vertical list of 5 large game cards, full width, height ~185 px,
-radius 24, ink outline + hard ink offset shadow, 20 px apart. Each card:
+Then a vertical list of 5 large game cards, full width, height 196 px,
+radius 24, ink outline + hard ink offset shadow, 14 px apart. Each card:
 - background [IMAGE: game illustration] filling the whole card,
-- a bottom-up gradient overlay in the game's colors (opaque at the bottom,
-  transparent by mid-height) so the white text is readable,
-- bottom-left: game name in Headline/Medium white, one-line tagline in
-  white Title/Medium, and a dark translucent record pill
-  "🏆 Rekor 2.480",
-- bottom-right: a 56 px white play circle with ink outline and a play
+- a bottom-up gradient overlay in the game's main color (97% opacity at
+  the bottom, 72% lower-middle, 0% by mid-height) so white text is readable,
+- bottom-left (padding 16/12/14/12): game name in Nunito Black 22 white,
+  tagline in Nunito Bold 14 white, then a record pill (ink #2B2140 at 35%,
+  padding 10x4, fully rounded) with a 14 px white trophy icon and
+  "Rekor 2.480" in Nunito ExtraBold 12 white,
+- bottom-right: a 42 px white play circle with 2 px ink outline and a play
   triangle in the game's color.
 Cards in this order and copy:
 1) "2048" — "Kaydır, birleştir, 2048'e ulaş" — "Rekor 2.480"
@@ -174,7 +176,8 @@ Cards in this order and copy:
 4) "Kuş Oyunu" — "Doğru yemi yakala"
 5) "Uzaylı Avı" — "Reflekslerini konuştur"
 Also make an empty-state variant: summary "0" and "0/5", and every record
-pill reads "Henüz oynanmadı". Show one card in pressed state (scale 0.97).
+pill reads "Henüz oynanmadı" with a sparkle icon instead of the trophy.
+Show one card in pressed state (scale 0.97).
 ```
 
 ### 2.1 Oyun detay alt sayfası (karta dokununca) — *Rozerin*
