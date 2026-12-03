@@ -32,17 +32,22 @@ Ekrandaki **metinler ise Türkçe** olacak; prompt'larda tırnak içinde verildi
 > Renk kodları `lib/theme/app_colors.dart` ile aynıdır. Figma'da bir rengi değiştirirseniz
 > o dosyayı da aynı PR'da güncelleyin.
 
-### Önerilen sıra (Rozerin)
+### Görev dağılımı ve sıra
+
+Figma'da **Rozerin** yalnızca şu ekranları tasarlar (açık + koyu):
 
 | # | Ekran | Bölüm | Referans görüntü |
 |---|---|---|---|
 | 1 | Tasarım sistemi + bileşenler | 0.1 | — |
 | 2 | Ana menü | 2 | `home_light.png`, `home_dark.png` |
-| 3 | Oyun detay alt sayfası | 2.1 | `detail_light.png`, `detail_dark.png` |
-| 4 | 2048 | 3 | `game_2048_light.png`, `game_2048_dark.png` |
-| 5 | İngilizce Kelime | 4 | `english_light.png`, `english_dark.png` |
-| 6 | Açılış (splash) | 1 | — |
-| 7 | Ayarlar alt sayfası | 8.4 | — |
+| 3 | "Nasıl oynanır?" (oyun detay alt sayfası) | 2.1 | `detail_light.png`, `detail_dark.png` |
+| 4 | Ayarlar alt sayfası | 8.4 | — |
+| 5 | Duraklatma penceresi | 8.2 | `pause_light.png` |
+| 6 | Oyun sonu ekranı | 8.3 | `gameover_light.png` |
+
+Oyun ekranları (2048, Matematik, Kelime, Kuş, Uzaylı), açılış ekranı ve geri sayım **Alperen**'in
+kontrolündedir. Bu ekranların Figma'da tasarlanıp tasarlanmayacağına Alperen karar verir; bölüm 1 ve 3–8.1'deki
+prompt'lar ona referans olarak bırakıldı.
 
 Bileşenleri önce kurmak, sonraki ekranların hızlı ve tutarlı çıkmasını sağlar.
 
@@ -126,7 +131,7 @@ Body/Medium 14 Regular, Label/Large 14 ExtraBold, Body/Small 12 Regular.
 
 ---
 
-## 1. Açılış (Splash) — *Rozerin*
+## 1. Açılış (Splash) — *Alperen*
 
 ```
 [ORTAK STİL BLOĞU]
@@ -217,7 +222,7 @@ Make 3 variants:
  "Boş hücre ve birleşecek komşu kalmayınca oyun biter."
 ```
 
-## 3. 2048 — *Rozerin*
+## 3. 2048 — *Alperen*
 
 ```
 [ORTAK STİL BLOĞU]
@@ -245,7 +250,7 @@ Make 2 more frames of the same screen with only the bubble changed:
 (c) no moves left: sad chick, bubble "Hamle kalmadı".
 ```
 
-## 4. İngilizce Kelime — *Rozerin*
+## 4. İngilizce Kelime — *Alperen*
 
 ```
 [ORTAK STİL BLOĞU]
@@ -331,9 +336,9 @@ particles + "+10" (and "+30" for golden), alien escaped (fades out with
 "kaçtı!" label).
 ```
 
-## 8. Ortak katmanlar — *Alperen*
+## 8. Ortak katmanlar
 
-### 8.1 Geri sayım
+### 8.1 Geri sayım — *Alperen*
 
 ```
 [ORTAK STİL BLOĞU]
@@ -343,31 +348,54 @@ the current game's color. Make 4 frames: "3", "2", "1", "Başla!".
 Each frame shows a scale-from-1.4-to-1.0 + fade animation hint.
 ```
 
-### 8.2 Duraklatma penceresi
+### 8.2 Duraklatma penceresi — *Rozerin*
 
 ```
 [ORTAK STİL BLOĞU]
-Pause dialog centered over a blurred, dimmed game screen. Card radius 32,
-surface color. Top: a circular icon badge with a pause icon in the game color.
-Title "Oyun Duraklatıldı", subtitle "Skorun: 320".
-Buttons stacked: primary "Devam Et" (game gradient), secondary outlined
-"Yeniden Başlat", text button "Ana Menüye Dön" (error color).
-Also a variant with the note "Uygulama arka plana alındığı için oyun durduruldu."
+Pause dialog centered over the game screen, which is dimmed with black 55%
+(use a 2048 game screen with tiles as the background). Card: surface color,
+radius 32, width ~280, padding 24, contents centered, 12 px gaps.
+Top: a 64 px circle filled with the game's gradient holding a white 36 px
+pause icon. Title "Oyun Duraklatıldı" (Headline/Small), then "Skorun: 1.024"
+in Title/Medium, secondary text color.
+Buttons, full width, stacked:
+- filled button (height 56, radius 16) in the game's main color #FF7A1A with
+  a play icon and "Devam Et" in white;
+- outlined button (1 px gray outline, radius 16) with a replay icon and
+  "Yeniden Başlat" in brand purple #6C4CF1;
+- text button "Ana Menüye Dön" in error red #EF4444.
+Make a second variant where a small caption in secondary text appears under
+the score: "Uygulama arka plana alındığı için oyun durduruldu."
+Make a third variant for "Hızlı Matematik" (red: gradient #FF6B6B→#E11D48,
+filled button #E11D48) to show the dialog takes the game's color.
 ```
 
-### 8.3 Oyun sonu ekranı
+### 8.3 Oyun sonu ekranı — *Rozerin*
 
 ```
 [ORTAK STİL BLOĞU]
-Game over screen (full-screen modal). Two variants:
-(A) New record: colorful confetti across the top, a gold trophy illustration,
-title "Yeni Rekor! 🎉", big score "1.480" in Nunito Black 64 px, "Eski rekor:
-1.250" caption, and a stats row of 3 small cards "Doğru 12/14",
-"En uzun seri 7", "Süre 1:12".
-(B) Normal: game-colored illustration, title "Oyun Bitti", score "860",
-"Rekor: 1.480" caption, same stats row.
-Bottom buttons: primary "Tekrar Oyna" (game gradient, replay icon),
-secondary outlined "Ana Menü".
+Full-screen game over page, background #F4F5FB (dark: #0E0F1F), contents
+centered, 16 px gaps. Two variants for "Hızlı Matematik" (main color
+#E11D48):
+(A) New record: colorful confetti strips falling from the top center
+(game colors + #FFC233 + brand purple). A 120 px circle with gradient
+#FFE08A → #FFC233, a soft #FFC233 glow (blur 32, y 8) and a white trophy
+icon. Title "Yeni Rekor! 🎉" (Headline/Medium). Score "1.480" in Nunito
+Black 64, color #FFC233. Caption "Eski rekor: 1.250" in Title/Medium
+secondary text.
+(B) Normal: same layout without confetti; the 120 px circle uses the game
+gradient #FF6B6B → #E11D48 with the game's white glyph (calculator); title
+"Oyun Bitti"; score "860" in Nunito Black 64, color #E11D48; caption
+"Rekor: 1.480".
+Under the caption, a row of 2 equal stat cards (surface, radius 16,
+padding 12x8): a 20 px icon in the game color, value in Title/Large and a
+label in secondary text: check icon "23" / "Doğru" and bolt icon "9" /
+"En uzun seri".
+Bottom, pinned: a full-width filled button (height 56, radius 16) in the
+game's main color with a replay icon and "Tekrar Oyna", then a full-width
+outlined button with a home icon and "Ana Menü" in brand purple.
+Also make a variant (C) for the first ever game: like (A) but the caption is
+"İlk rekorun!".
 ```
 
 ### 8.4 Ayarlar alt sayfası — *Rozerin*
