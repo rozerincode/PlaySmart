@@ -1,6 +1,7 @@
 import 'package:confetti/confetti.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/format.dart';
 import '../core/responsive.dart';
 import '../models/game_id.dart';
 import '../theme/app_colors.dart';
@@ -142,9 +143,9 @@ class _GameOverDialogState extends State<GameOverDialog> {
     final best = widget.isNewRecord ? widget.score : widget.previousBest;
     final caption = widget.isNewRecord
         ? (widget.previousBest > 0
-              ? 'Eski rekor: ${widget.previousBest}'
+              ? 'Eski rekor: ${Format.score(widget.previousBest)}'
               : 'İlk rekorun!')
-        : 'Rekor: $best';
+        : 'Rekor: ${Format.score(best)}';
 
     return Dialog.fullscreen(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -313,7 +314,7 @@ class _AnimatedScore extends StatelessWidget {
     duration: const Duration(milliseconds: 900),
     curve: Curves.easeOutCubic,
     builder: (context, value, _) => Text(
-      '$value',
+      Format.score(value),
       style: Theme.of(context).textTheme.displayLarge?.copyWith(
         color: color,
         fontWeight: FontWeight.w900,
