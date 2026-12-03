@@ -356,7 +356,7 @@ Each frame shows a scale-from-1.4-to-1.0 + fade animation hint.
 
 ```
 [ORTAK STİL BLOĞU]
-Pause dialog centered over the game screen, which is dimmed with black 55%
+Pause dialog centered over the game screen, which is dimmed with black 54%
 (use a 2048 game screen with tiles as the background). Card: surface color,
 radius 32, width ~280, padding 24, contents centered, 12 px gaps.
 Top: a 64 px circle filled with the game's gradient holding a white 36 px
@@ -424,7 +424,7 @@ leading icons in secondary text color):
 12 px gap, then a centered footer in Body/Small secondary text:
 "PlaySmart v1.0.0 · Rozerin Deveci & Bekir Alperen Aygün".
 Also make 2 extra frames:
-(a) confirmation dialog (radius 28, surface color) with a warning icon on
+(a) confirmation dialog (radius 32, surface color) with a warning icon on
 top, title "Skorları sıfırla", body "Tüm skorlar silinecek. Emin misin?",
 actions on the right: text button "Vazgeç" (brand purple) and filled button
 "Sıfırla" (error red, height 44);
