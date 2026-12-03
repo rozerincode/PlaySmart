@@ -52,6 +52,16 @@ class AlienScreen extends StatefulWidget {
   /// [id] uzaylısının ekrandaki widget anahtarı (testlerde bulmak için).
   static Key alienKey(int id) => ValueKey('alien-$id');
 
+  /// Uzay arka planı illüstrasyonu.
+  static const String backdropAsset = 'assets/images/alien/space.webp';
+
+  /// Ekran açılırken önceden çözülen görseller: üç uzaylı türü ve arka plan.
+  /// Böylece bir türün ilk belirişinde görsel yüklenirken boş daire görünmez.
+  static List<String> get imageAssets => [
+    for (final kind in _AlienKind.values) kind.asset,
+    backdropAsset,
+  ];
+
   @override
   State<AlienScreen> createState() => _AlienScreenState();
 }
@@ -64,6 +74,7 @@ class _AlienScreenState extends State<AlienScreen>
   late bool _counting = widget.showCountdown;
   bool _paused = false;
   bool _recorded = false;
+  bool _precached = false;
   Timer? _gameOverTimer;
 
   // Ekranda oynayan patlama ve kaçış efektleri; animasyonları bitince silinir.
@@ -81,6 +92,17 @@ class _AlienScreenState extends State<AlienScreen>
     super.initState();
     _logic.addListener(_onLogicChanged);
     if (!_counting) _startLoop();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+    // Hata olursa oyun yine açılır; Image.asset görseli kendisi yükler.
+    for (final asset in AlienScreen.imageAssets) {
+      unawaited(precacheImage(AssetImage(asset), context, onError: (_, _) {}));
+    }
   }
 
   @override
@@ -721,7 +743,10 @@ class _AlienSpriteState extends State<_AlienSprite> {
                           Positioned.fill(
                             child: Transform.scale(
                               scale: 1.25,
-                              child: Image.asset(kind.asset),
+                              child: Image.asset(
+                                kind.asset,
+                                gaplessPlayback: true,
+                              ),
                             ),
                           ),
                           if (kind == _AlienKind.golden)
@@ -974,6 +999,7 @@ class _EscapeEffect extends StatelessWidget {
                     child: Image.asset(
                       _AlienKind.of(alien).asset,
                       fit: BoxFit.contain,
+                      gaplessPlayback: true,
                     ),
                   ),
                 ),
@@ -1059,7 +1085,7 @@ class _SpaceBackground extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/alien/space.webp',
+            AlienScreen.backdropAsset,
             fit: BoxFit.cover,
             gaplessPlayback: true,
           ),

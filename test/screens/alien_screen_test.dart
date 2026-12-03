@@ -112,6 +112,23 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, null),
   );
 
+  testWidgets('uzaylı ve arka plan görselleri açılışta önceden yüklenir', (
+    tester,
+  ) async {
+    final cache = PaintingBinding.instance.imageCache..clear();
+    // Geri sayım sürerken hiçbir uzaylı belirmez; altın uzaylının görseli
+    // yalnızca önceden yükleme sayesinde önbellekte olabilir.
+    await _open(tester, _quietLogic(), countdown: true);
+
+    expect(AlienScreen.imageAssets, hasLength(4));
+    for (final asset in AlienScreen.imageAssets) {
+      final key = await tester.runAsync(
+        () => AssetImage(asset).obtainKey(ImageConfiguration.empty),
+      );
+      expect(cache.containsKey(key!), isTrue, reason: asset);
+    }
+  });
+
   testWidgets('başlık, skor, kaçan göstergesi ve ipucu görünür', (
     tester,
   ) async {
