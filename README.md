@@ -132,6 +132,20 @@ flutter test --update-goldens tool/screenshots/generate_screenshots_test.dart
 
 Görüntüler `tool/screenshots/` altındaki üreticiyle koddan alınır; test ortamında emoji fontu olmadığı için emojiler kutu olarak görünür (cihazda normaldir).
 
+## Figma Tasarımı
+
+Arayüz, Figma'da "PlaySmart — UI" dosyasında tasarlandı. Renk ve yazı stilleri `lib/theme/` içindeki değerlerden
+Tokens Studio ile alındığı için tasarım ve kod aynı kaynağı kullanır.
+
+<p align="center">
+  <img src="docs/figma/ana_menu.png" width="180" alt="Figma — ana menü">
+  <img src="docs/figma/detay_matematik.png" width="180" alt="Figma — Hızlı Matematik detay paneli">
+  <img src="docs/figma/ayarlar_koyu.png" width="180" alt="Figma — ayarlar, koyu tema">
+  <img src="docs/figma/detay_matematik_koyu.png" width="180" alt="Figma — detay paneli, koyu tema">
+</p>
+
+Dışa aktarılan tüm ekranlar ve tasarım notları: [docs/figma/](docs/figma/README.md)
+
 ## Katkı
 
 `main` dalına doğrudan push yapılmaz; her iş `feature/<kişi>-<konu>` dalında geliştirilir ve Pull Request ile birleştirilir. Commit mesajları Türkçe Conventional Commits kurallarına uygun yazılır. Ayrıntılar için [CONTRIBUTING.md](CONTRIBUTING.md) ve [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md) dosyalarına bakabilirsiniz.
@@ -140,5 +154,6 @@ Görüntüler `tool/screenshots/` altındaki üreticiyle koddan alınır; test o
 
 - [Proje Raporu](docs/PlaySmart_Proje_Raporu.pdf)
 - [Görev Dağılımı](docs/GOREV_DAGILIMI.md)
+- [Figma Ekranları](docs/figma/README.md)
 - [Figma Promptları](docs/FIGMA_PROMPTS.md)
 - [Katkı Rehberi](CONTRIBUTING.md)
