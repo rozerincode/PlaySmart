@@ -239,12 +239,28 @@ class EnglishLogic extends ChangeNotifier {
     );
   }
 
+  /// Anlamca birbirine çok yakın, aynı soruda yan yana şık olarak çıkınca iki
+  /// cevap da savunulabilecek kelime grupları (ör. "kızıl" sorusunda hem
+  /// *scarlet* hem *red*). Bir soru bu gruplardan birindeyse grubun diğer
+  /// kelimeleri yanlış şık olarak kullanılmaz.
+  static const List<Set<String>> confusableGroups = [
+    {'red', 'scarlet'},
+    {'purple', 'violet', 'lilac'},
+  ];
+
+  /// [english] ile aynı soruda şık olmaması gereken kelimeler (kendisi hariç).
+  static Set<String> confusableWith(String english) => {
+    for (final group in confusableGroups)
+      if (group.contains(english)) ...group.where((w) => w != english),
+  };
+
   EnglishQuestion _buildQuestion(WordPair word) {
     // Önce aynı kategoriden, yetmezse diğerlerinden benzersiz yanlış şıklar.
+    final excluded = confusableWith(word.english);
     final sameCategory = <String>{};
     final otherCategory = <String>{};
     for (final w in _pool) {
-      if (w.english == word.english) continue;
+      if (w.english == word.english || excluded.contains(w.english)) continue;
       (w.category == word.category ? sameCategory : otherCategory).add(
         w.english,
       );

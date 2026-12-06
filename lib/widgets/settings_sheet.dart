@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
 import '../core/app_info.dart';
+import '../core/responsive.dart';
 
 /// Ayarlar alt sayfasını açar (tema, titreşim, skorları sıfırlama).
 Future<void> showSettingsSheet(BuildContext context) =>
@@ -34,7 +35,7 @@ class SettingsSheet extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dialogContext).colorScheme.error,
-              minimumSize: const Size(0, 44),
+              minimumSize: Size(0, dialogContext.sp(44)),
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Sıfırla'),
@@ -44,8 +45,12 @@ class SettingsSheet extends StatelessWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
+    // Bildirim ana ekranın Scaffold'unda gösterilir; alt sayfa açık kalırsa
+    // onun arkasında kalıp görünmez. Bu yüzden önce alt sayfa kapatılır.
     final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     await context.read<StatsController>().resetAll();
+    navigator.pop();
     messenger.showSnackBar(
       const SnackBar(content: Text('Tüm skorlar sıfırlandı.')),
     );
@@ -59,13 +64,23 @@ class SettingsSheet extends StatelessWidget {
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+        padding: EdgeInsets.fromLTRB(
+          context.sp(8),
+          0,
+          context.sp(8),
+          context.sp(16),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: EdgeInsets.fromLTRB(
+                context.sp(16),
+                0,
+                context.sp(16),
+                context.sp(8),
+              ),
               child: Text('Ayarlar', style: theme.textTheme.headlineSmall),
             ),
             const ListTile(
@@ -73,7 +88,7 @@ class SettingsSheet extends StatelessWidget {
               title: Text('Tema'),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: context.sp(16)),
               child: SegmentedButton<ThemeMode>(
                 showSelectedIcon: false,
                 segments: const [
@@ -98,7 +113,7 @@ class SettingsSheet extends StatelessWidget {
                     settings.setThemeMode(selection.first),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.sp(8)),
             SwitchListTile(
               secondary: const Icon(Icons.vibration_rounded),
               title: const Text('Titreşim'),
@@ -118,7 +133,7 @@ class SettingsSheet extends StatelessWidget {
               ),
               onTap: () => _confirmReset(context),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.sp(12)),
             Text(
               '${AppInfo.name} v${AppInfo.version} · ${AppInfo.authors}',
               textAlign: TextAlign.center,

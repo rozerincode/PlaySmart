@@ -61,6 +61,24 @@ void main() {
     expect(find.text('Rekor 1.250 · 2 kez oynandı'), findsOneWidget);
   });
 
+  testWidgets('oynanma sayısı binlik ayraçla gösterilir', (tester) async {
+    final repo = FakeScoreRepository();
+    for (var i = 0; i < 1000; i++) {
+      await repo.saveScore(
+        GameScore(
+          gameId: GameId.game2048.key,
+          score: 10,
+          playedAt: DateTime(2026, 11, 30),
+          durationSeconds: 60,
+        ),
+      );
+    }
+    await pumpApp(tester, home: const HomeScreen(), repository: repo);
+    await _openSheet(tester, GameId.game2048);
+
+    expect(find.text('Rekor 10 · 1.000 kez oynandı'), findsOneWidget);
+  });
+
   testWidgets('İngilizce Kelime: seçilen kategori oyuna aktarılır', (
     tester,
   ) async {

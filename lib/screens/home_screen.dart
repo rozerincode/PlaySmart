@@ -155,7 +155,7 @@ class _Header extends StatelessWidget {
             MediaQuery.platformBrightnessOf(context),
           ),
         ),
-        const SizedBox(width: 4),
+        SizedBox(width: context.sp(4)),
         IconButton.filledTonal(
           tooltip: 'Ayarlar',
           icon: const Icon(Icons.settings_rounded),
