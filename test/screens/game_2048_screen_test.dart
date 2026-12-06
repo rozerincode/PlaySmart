@@ -363,6 +363,37 @@ void main() {
     expect(h.repository.saved, hasLength(1));
   });
 
+  testWidgets('skor, rekor ve "+N" binlik ayraçla gösterilir', (tester) async {
+    final logic = Game2048Logic.fromGrid(
+      [
+        [1024, 1024, 0, 0],
+        [2, 4, 8, 16],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ],
+      random: Random(0),
+      score: 12340,
+    );
+    final h = await _pumpScreen(tester, logic: logic);
+    await h.stats.record(
+      GameScore(
+        gameId: GameId.game2048.key,
+        score: 24800,
+        playedAt: DateTime(2026),
+        durationSeconds: 60,
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('12.340'), findsOneWidget);
+    expect(find.text('24.800'), findsOneWidget);
+
+    await _swipeLeft(tester);
+    await tester.pump();
+    expect(find.text('14.388'), findsOneWidget);
+    expect(find.text('+2.048'), findsOneWidget);
+  });
+
   testWidgets('rekor kırılmazsa "Oyun Bitti"; Ana Menü ekranı kapatır', (
     tester,
   ) async {

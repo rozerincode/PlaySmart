@@ -379,7 +379,7 @@ class _ScoreCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '$value',
+                Format.score(value),
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w900,
                 ),
@@ -417,7 +417,7 @@ class _FloatingGain extends StatelessWidget {
       ),
     ),
     child: Text(
-      '+$gain',
+      '+${Format.score(gain)}',
       style: Theme.of(context).textTheme.titleMedium
           ?.copyWith(color: GameId.game2048.color, fontWeight: FontWeight.w900),
     ),
