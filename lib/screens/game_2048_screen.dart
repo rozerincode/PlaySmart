@@ -19,12 +19,14 @@ import '../widgets/game_over_dialog.dart';
 import '../widgets/mascot.dart';
 import '../widgets/pause_dialog.dart';
 
-//// 2048 oyun ekranı (rapor §5.1).
+/// 2048 oyun ekranı (rapor §5.1).
 ///
 /// Ekran yalnızca arayüzü kurar; kurallar [Game2048Logic] içindedir.
 /// Oyun akışı ortak bileşenlerle yönetilir: başta 3-2-1 geri sayım (FG-3),
 /// duraklat/devam penceresi (FG-4), uygulama arka plana alınınca otomatik
 /// duraklatma (FG-5) ve hamle kalmayınca skor kaydı + oyun sonu ekranı (FG-6).
+/// Oyun uzun sürebildiği için duraklatma penceresinden yeniden başlatınca ya
+/// da ana menüye dönünce de (en az bir hamle yapıldıysa) skor kaydedilir.
 class Game2048Screen extends StatefulWidget {
   /// Yeni bir 2048 ekranı oluşturur.
   ///
@@ -118,8 +120,9 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
     setState(() {});
   }
 
-  /// Skoru kaydeder ve kısa bir beklemeden sonra oyun sonu ekranını açar.
-  Future<void> _finish() async {
+  /// Bu oturumun skorunu kaydeder; kayıttan önceki rekoru ve rekorun kırılıp
+  /// kırılmadığını döner.
+  Future<(int, bool)> _saveScore() async {
     final stats = context.read<StatsController>();
     final previousBest = stats.statsFor(GameId.game2048).highScore;
     final isNewRecord = await stats.record(
@@ -130,6 +133,21 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
         durationSeconds: _stopwatch.elapsed.inSeconds,
       ),
     );
+    return (previousBest, isNewRecord);
+  }
+
+  /// Oyun bitmeden bırakılırken (yeniden başlat / ana menü) en az bir hamle
+  /// yapıldıysa skoru kaydeder; böylece uzun bir 2048 oyunu kaybolmaz.
+  Future<void> _saveIfAbandoned() async {
+    if (_recorded || _logic.moves == 0) return;
+    _recorded = true;
+    _stopwatch.stop();
+    await _saveScore();
+  }
+
+  /// Skoru kaydeder ve kısa bir beklemeden sonra oyun sonu ekranını açar.
+  Future<void> _finish() async {
+    final (previousBest, isNewRecord) = await _saveScore();
     if (!mounted) return;
     _gameOverTimer = Timer(
       Game2048Screen.gameOverDelay,
@@ -147,7 +165,7 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
       stats: [
         GameOverStat(
           label: 'En büyük taş',
-          value: Format.score(_logic.highestTile),
+          value: '${_logic.highestTile}',
           icon: Icons.star_rounded,
         ),
         GameOverStat(
@@ -199,8 +217,12 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
       case PauseAction.resume:
         _stopwatch.start();
       case PauseAction.restart:
+        await _saveIfAbandoned();
+        if (!mounted) return;
         _restart();
       case PauseAction.exit:
+        await _saveIfAbandoned();
+        if (!mounted) return;
         Navigator.of(context).pop();
     }
   }
@@ -299,7 +321,7 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
                               message: _isOver
                                   ? 'Hamle kalmadı'
                                   : _bigTile > 0
-                                  ? '${Format.score(_bigTile)}! Süpersin!'
+                                  ? '$_bigTile! Süpersin!'
                                   : 'Taşları kaydırmak için ekranı sürükle',
                             ),
                           ],

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
 import '../core/auto_pause.dart';
+import '../core/format.dart';
 import '../core/responsive.dart';
 import '../logic/english_logic.dart';
 import '../models/game_id.dart';
@@ -316,7 +317,10 @@ class _QuestionView extends StatelessWidget {
               ),
               SizedBox(width: gap * 0.5),
             ],
-            _Chip(text: 'SKOR ${logic.score}', color: GameId.english.color),
+            _Chip(
+              text: 'SKOR ${Format.score(logic.score)}',
+              color: GameId.english.color,
+            ),
           ],
         ),
         SizedBox(height: gap * 0.75),

@@ -68,6 +68,33 @@ void main() {
       }
     });
 
+    test('anlamca yakın renkler aynı soruda şık olarak çıkmaz', () {
+      for (var seed = 0; seed < 200; seed++) {
+        final logic = EnglishLogic(
+          random: Random(seed),
+          category: WordCategory.colors,
+        );
+        for (final q in logic.questions) {
+          final excluded = EnglishLogic.confusableWith(q.answer);
+          expect(
+            q.options.where(excluded.contains),
+            isEmpty,
+            reason: '${q.word.turkish} sorusunda yakın anlamlı şık var',
+          );
+        }
+      }
+    });
+
+    test('yakın anlam grupları kelime listesinde var ve kendini dışlamaz', () {
+      final english = {for (final w in words) w.english};
+      for (final group in EnglishLogic.confusableGroups) {
+        expect(english.containsAll(group), isTrue, reason: '$group');
+      }
+      expect(EnglishLogic.confusableWith('scarlet'), {'red'});
+      expect(EnglishLogic.confusableWith('purple'), {'violet', 'lilac'});
+      expect(EnglishLogic.confusableWith('blue'), isEmpty);
+    });
+
     test('yanlış şıklar aynı kategoriden seçilir', () {
       final logic = EnglishLogic(random: Random(3));
       final categoryOf = {for (final w in words) w.english: w.category};
