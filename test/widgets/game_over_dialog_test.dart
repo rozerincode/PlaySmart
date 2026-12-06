@@ -15,6 +15,7 @@ void main() {
     List<GameOverStat> stats = const [],
     Widget? details,
     bool dark = false,
+    Size size = const Size(390, 844),
   }) async {
     final results = <GameOverAction>[];
     await pumpThemed(
@@ -32,6 +33,7 @@ void main() {
         onResult: results.add,
       ),
       dark: dark,
+      size: size,
     );
     await tester.tap(find.text('aç'));
     // Skor sayacı ve konfeti bitsin.
@@ -51,9 +53,36 @@ void main() {
 
     expect(find.text('Oyun Bitti'), findsOneWidget);
     expect(find.text('860'), findsOneWidget);
-    expect(find.text('Rekor: 1480'), findsOneWidget);
+    expect(find.text('Rekor: 1.480'), findsOneWidget);
     expect(find.byIcon(Icons.emoji_events_rounded), findsNothing);
     expect(find.byIcon(GameId.alien.icon), findsOneWidget);
+  });
+
+  testWidgets('büyük skor dar ekranda büyük yazıyla tek satırda sığar', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await openDialog(
+      tester,
+      score: 1024000,
+      previousBest: 2048000,
+      size: const Size(320, 568),
+    );
+
+    expect(tester.takeException(), isNull);
+    final score = find.text('1.024.000');
+    expect(score, findsOneWidget);
+    // FittedBox ölçeklediği için köşeler ekran koordinatına çevrilerek alınır.
+    final rect = Rect.fromPoints(
+      tester.getTopLeft(score),
+      tester.getBottomRight(score),
+    );
+    expect(rect.left, greaterThanOrEqualTo(0));
+    expect(rect.right, lessThanOrEqualTo(320));
+    // Tek satır: yükseklik, genişliğin küçük bir kısmıdır.
+    expect(rect.height, lessThan(rect.width / 2));
   });
 
   testWidgets('normal bitişte konfeti patlamaz', (tester) async {
@@ -84,12 +113,12 @@ void main() {
     );
 
     expect(find.text('Yeni Rekor! 🎉'), findsOneWidget);
-    expect(find.text('Eski rekor: 1250'), findsOneWidget);
+    expect(find.text('Eski rekor: 1.250'), findsOneWidget);
     expect(find.byIcon(Icons.emoji_events_rounded), findsOneWidget);
     expect(confettiOf(tester).state, ConfettiControllerState.playing);
 
     await tester.pump(const Duration(seconds: 3));
-    expect(find.text('1480'), findsOneWidget);
+    expect(find.text('1.480'), findsOneWidget);
   });
 
   testWidgets('ilk oyunda rekor kırılınca "İlk rekorun!" yazar', (

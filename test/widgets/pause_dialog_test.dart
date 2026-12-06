@@ -10,6 +10,8 @@ void main() {
     WidgetTester tester, {
     bool fromBackground = false,
     bool dark = false,
+    int score = 320,
+    Size size = const Size(390, 844),
   }) async {
     final results = <PauseAction>[];
     await pumpThemed(
@@ -18,12 +20,13 @@ void main() {
         open: (context) => showPauseDialog(
           context,
           game: GameId.math,
-          score: 320,
+          score: score,
           fromBackground: fromBackground,
         ),
         onResult: results.add,
       ),
       dark: dark,
+      size: size,
     );
     await tester.tap(find.text('aç'));
     await tester.pumpAndSettle();
@@ -40,6 +43,37 @@ void main() {
     expect(find.text('Yeniden Başlat'), findsOneWidget);
     expect(find.text('Ana Menüye Dön'), findsOneWidget);
     expect(find.text(PauseDialog.backgroundNote), findsNothing);
+  });
+
+  testWidgets('skor binlik ayraçla gösterilir', (tester) async {
+    await openDialog(tester, score: 12500);
+    expect(find.text('Skorun: 12.500'), findsOneWidget);
+  });
+
+  testWidgets('küçük ekranda büyük yazıyla taşmaz, butonlara kaydırılır', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final results = await openDialog(
+      tester,
+      fromBackground: true,
+      size: const Size(320, 568),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(
+      find.text('Ana Menüye Dön'),
+      100,
+      scrollable: find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.tap(find.text('Ana Menüye Dön'));
+    await tester.pumpAndSettle();
+    expect(results, [PauseAction.exit]);
   });
 
   testWidgets('arka plan notu yalnızca fromBackground ile görünür', (

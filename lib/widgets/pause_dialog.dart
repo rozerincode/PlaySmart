@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/format.dart';
 import '../core/responsive.dart';
 import '../models/game_id.dart';
 
@@ -87,6 +88,8 @@ class PauseDialog extends StatelessWidget {
     final gap = context.sp(12);
 
     return AlertDialog(
+      // Küçük ekranda ve büyük yazıda içerik sığmazsa kaydırılır (FOG-1).
+      scrollable: true,
       icon: Container(
         width: context.sp(64),
         height: context.sp(64),
@@ -105,7 +108,7 @@ class PauseDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Skorun: $score',
+            'Skorun: ${Format.score(score)}',
             textAlign: TextAlign.center,
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

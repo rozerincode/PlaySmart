@@ -270,7 +270,40 @@ void main() {
     expect(logic.tiles, hasLength(2));
   });
 
-  testWidgets('duraklat → ana menüye dön: ekran kapanır, skor kaydedilmez', (
+  testWidgets(
+    'duraklat → yeniden başlat: yarım kalan oyunun skoru kaydedilir',
+    (tester) async {
+      final h = await _pumpScreen(tester, logic: _simpleLogic());
+      await _swipeLeft(tester);
+
+      await tester.tap(find.byTooltip('Duraklat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yeniden Başlat'));
+      await tester.pumpAndSettle();
+
+      expect(h.repository.saved, hasLength(1));
+      expect(h.repository.saved.single.gameId, GameId.game2048.key);
+      expect(h.repository.saved.single.score, 4);
+    },
+  );
+
+  testWidgets('duraklat → ana menüye dön: hamle yapıldıysa skor kaydedilir', (
+    tester,
+  ) async {
+    final h = await _pumpScreen(tester, logic: _simpleLogic(), pushed: true);
+    await _swipeLeft(tester);
+
+    await tester.tap(find.byTooltip('Duraklat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ana Menüye Dön'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Game2048Screen), findsNothing);
+    expect(h.repository.saved, hasLength(1));
+    expect(h.repository.saved.single.score, 4);
+  });
+
+  testWidgets('duraklat → ana menüye dön: hamle yoksa skor kaydedilmez', (
     tester,
   ) async {
     final h = await _pumpScreen(tester, logic: _simpleLogic(), pushed: true);
@@ -281,6 +314,29 @@ void main() {
 
     expect(find.byType(Game2048Screen), findsNothing);
     expect(find.text('menü'), findsOneWidget);
+    expect(h.repository.saved, isEmpty);
+  });
+
+  testWidgets('duraklat → ana menüye dön: hamle var ama puan yoksa skor '
+      'kaydedilmez', (tester) async {
+    // Tek taş sola kayar; birleştirme olmadığı için puan 0 kalır.
+    final logic = Game2048Logic.fromGrid([
+      [0, 2, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ], random: Random(0));
+    final h = await _pumpScreen(tester, logic: logic, pushed: true);
+    await _swipeLeft(tester);
+    expect(logic.moves, 1);
+    expect(logic.score, 0);
+
+    await tester.tap(find.byTooltip('Duraklat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ana Menüye Dön'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Game2048Screen), findsNothing);
     expect(h.repository.saved, isEmpty);
   });
 
@@ -352,7 +408,14 @@ void main() {
     expect(find.text('Yeni Rekor! 🎉'), findsOneWidget);
     expect(find.text('İlk rekorun!'), findsOneWidget);
     expect(find.text('En büyük taş'), findsOneWidget);
-    expect(find.text('1.024'), findsOneWidget);
+    // Taş değeri skor değildir; tahtadaki gibi ayraçsız yazılır.
+    expect(
+      find.descendant(
+        of: find.byType(GameOverDialog),
+        matching: find.text('1024'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Tekrar Oyna'));
     await tester.pumpAndSettle();
@@ -361,6 +424,37 @@ void main() {
     expect(logic.score, 0);
     expect(logic.tiles, hasLength(2));
     expect(h.repository.saved, hasLength(1));
+  });
+
+  testWidgets('skor, rekor ve "+N" binlik ayraçla gösterilir', (tester) async {
+    final logic = Game2048Logic.fromGrid(
+      [
+        [1024, 1024, 0, 0],
+        [2, 4, 8, 16],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ],
+      random: Random(0),
+      score: 12340,
+    );
+    final h = await _pumpScreen(tester, logic: logic);
+    await h.stats.record(
+      GameScore(
+        gameId: GameId.game2048.key,
+        score: 24800,
+        playedAt: DateTime(2026),
+        durationSeconds: 60,
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('12.340'), findsOneWidget);
+    expect(find.text('24.800'), findsOneWidget);
+
+    await _swipeLeft(tester);
+    await tester.pump();
+    expect(find.text('14.388'), findsOneWidget);
+    expect(find.text('+2.048'), findsOneWidget);
   });
 
   testWidgets('rekor kırılmazsa "Oyun Bitti"; Ana Menü ekranı kapatır', (

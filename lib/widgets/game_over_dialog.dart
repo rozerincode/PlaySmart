@@ -1,6 +1,7 @@
 import 'package:confetti/confetti.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/format.dart';
 import '../core/responsive.dart';
 import '../models/game_id.dart';
 import '../theme/app_colors.dart';
@@ -139,12 +140,11 @@ class _GameOverDialogState extends State<GameOverDialog> {
     final theme = Theme.of(context);
     final game = widget.game;
     final gap = context.sp(16);
-    final best = widget.isNewRecord ? widget.score : widget.previousBest;
     final caption = widget.isNewRecord
         ? (widget.previousBest > 0
-              ? 'Eski rekor: ${widget.previousBest}'
+              ? 'Eski rekor: ${Format.score(widget.previousBest)}'
               : 'İlk rekorun!')
-        : 'Rekor: $best';
+        : 'Rekor: ${Format.score(widget.previousBest)}';
 
     return Dialog.fullscreen(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -312,12 +312,17 @@ class _AnimatedScore extends StatelessWidget {
     tween: IntTween(begin: 0, end: score),
     duration: const Duration(milliseconds: 900),
     curve: Curves.easeOutCubic,
-    builder: (context, value, _) => Text(
-      '$value',
-      style: Theme.of(context).textTheme.displayLarge?.copyWith(
-        color: color,
-        fontWeight: FontWeight.w900,
-        fontSize: context.sp(64),
+    // Büyük skor dar ekranda iki satıra bölünmez, sığacak kadar küçülür.
+    builder: (context, value, _) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        Format.score(value),
+        maxLines: 1,
+        style: Theme.of(context).textTheme.displayLarge?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w900,
+          fontSize: context.sp(64),
+        ),
       ),
     ),
   );

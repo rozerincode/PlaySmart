@@ -7,14 +7,16 @@ import 'package:playsmart/theme/app_theme.dart';
 ///
 /// Ortak widget'ların (geri sayım, duraklatma, oyun sonu) testleri için
 /// yeterlidir; tam uygulama gerekmez. [dark] true ise koyu tema kullanılır.
+/// Ekran varsayılan olarak 390x844'tür; farklı boyut için [size] verilir.
 Future<void> pumpThemed(
   WidgetTester tester,
   Widget child, {
   bool dark = false,
+  Size size = const Size(390, 844),
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   tester.view
-    ..physicalSize = const Size(390, 844)
+    ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 

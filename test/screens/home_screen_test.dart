@@ -196,6 +196,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.saved, isEmpty);
+      // Alt sayfa kapanır; böylece bildirim onun arkasında kalmaz.
+      expect(find.text('Skorları Sıfırla'), findsNothing);
       expect(find.text('Tüm skorlar sıfırlandı.'), findsOneWidget);
       expect(find.text('0/5'), findsOneWidget);
     });

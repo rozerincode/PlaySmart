@@ -71,6 +71,20 @@ class BirdScreen extends StatefulWidget {
   /// Klavyede ok tuşlarıyla kuşun hızı (saniyede oyun alanı genişliği).
   static const double keyboardSpeed = 1.1;
 
+  /// Oyun alanının en fazla genişlik / yükseklik oranı (3:5).
+  ///
+  /// [BirdLogic] kutuları genişlik ve yüksekliğe ayrı ayrı oranlıdır, görseller
+  /// ise yüksekliğe göre ölçeklenir. Yatay geniş ekranlarda (web, masaüstü)
+  /// alan sınırlanmazsa çarpışma kutusu kuş görselinden çok daha geniş olur.
+  static const double maxFieldAspect = 0.6;
+
+  /// [screen] boyutlu ekranda ortalanan oyun alanının boyutu. Dik telefonda
+  /// ekranın tamamıdır; geniş ekranda genişlik [maxFieldAspect] ile sınırlanır.
+  static Size fieldSizeFor(Size screen) => Size(
+    math.min(screen.width, screen.height * maxFieldAspect),
+    screen.height,
+  );
+
   @override
   State<BirdScreen> createState() => _BirdScreenState();
 }
@@ -329,16 +343,26 @@ class _BirdScreenState extends State<BirdScreen>
       body: LayoutBuilder(
         builder: (context, constraints) {
           final size = constraints.biggest;
+          final field = BirdScreen.fieldSizeFor(size);
           return Stack(
             children: [
-              Positioned.fill(child: _buildPlayfield(size, dark)),
-              for (final popup in _popups)
-                _PopupLabel(
-                  key: ObjectKey(popup),
-                  popup: popup,
-                  fieldSize: size,
-                  onDone: () => _removePopup(popup),
+              Positioned.fill(child: _buildPlayfield(field, dark)),
+              Center(
+                child: SizedBox.fromSize(
+                  size: field,
+                  child: Stack(
+                    children: [
+                      for (final popup in _popups)
+                        _PopupLabel(
+                          key: ObjectKey(popup),
+                          popup: popup,
+                          fieldSize: field,
+                          onDone: () => _removePopup(popup),
+                        ),
+                    ],
+                  ),
                 ),
+              ),
               Positioned(
                 left: 0,
                 right: 0,
@@ -399,7 +423,10 @@ class _BirdScreenState extends State<BirdScreen>
   }
 
   /// Sürüklenebilir oyun alanı; kötü nesnede sarsılır ve kırmızı parlar.
-  Widget _buildPlayfield(Size size, bool dark) {
+  ///
+  /// Arka plan ve sürükleme yüzeyi ekranın tamamını kaplar; sahne [field]
+  /// boyutunda ortalanır.
+  Widget _buildPlayfield(Size field, bool dark) {
     final scene = RepaintBoundary(
       child: Stack(
         fit: StackFit.expand,
@@ -411,13 +438,15 @@ class _BirdScreenState extends State<BirdScreen>
             alignment: Alignment.bottomCenter,
             gaplessPlayback: true,
           ),
-          CustomPaint(
-            size: size,
-            painter: BirdScenePainter(
-              logic: _logic,
-              motion: _motion,
-              dark: dark,
-              sprites: _sprites,
+          Center(
+            child: CustomPaint(
+              size: field,
+              painter: BirdScenePainter(
+                logic: _logic,
+                motion: _motion,
+                dark: dark,
+                sprites: _sprites,
+              ),
             ),
           ),
         ],
@@ -426,7 +455,7 @@ class _BirdScreenState extends State<BirdScreen>
     return GestureDetector(
       key: BirdScreen.playfieldKey,
       behavior: HitTestBehavior.opaque,
-      onPanUpdate: (details) => _onDrag(details, size.width),
+      onPanUpdate: (details) => _onDrag(details, field.width),
       child: TweenAnimationBuilder<double>(
         key: ValueKey(_hitKey),
         // İlk kurulumda (hiç çarpma yokken) animasyon oynatılmaz.

@@ -92,7 +92,7 @@ class _GameDetailSheetState extends State<GameDetailSheet> {
                       Text(
                         stats.hasPlayed
                             ? 'Rekor ${Format.score(stats.highScore)} · '
-                                  '${stats.playCount} kez oynandı'
+                                  '${Format.score(stats.playCount)} kez oynandı'
                             : 'Henüz oynanmadı',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -224,8 +224,10 @@ class _GradientButton extends StatelessWidget {
         child: InkWell(
           borderRadius: radius,
           onTap: onPressed,
-          child: SizedBox(
-            height: 56,
+          // Sabit yükseklik yerine en az yükseklik: büyük yazı boyutunda
+          // etiket kırpılmaz (FOG-1).
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: context.sp(56)),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

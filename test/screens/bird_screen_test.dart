@@ -12,6 +12,7 @@ import 'package:playsmart/models/game_score.dart';
 import 'package:playsmart/screens/bird_screen.dart';
 import 'package:playsmart/screens/game_routes.dart';
 import 'package:playsmart/theme/app_theme.dart';
+import 'package:playsmart/widgets/bird_scene_painter.dart';
 import 'package:playsmart/widgets/countdown_overlay.dart';
 import 'package:playsmart/widgets/game_over_dialog.dart';
 import 'package:playsmart/widgets/pause_dialog.dart';
@@ -72,6 +73,11 @@ Future<void> _advance(WidgetTester tester, Duration duration) async {
     left -= step;
   }
 }
+
+/// Oyunun çizildiği, ortalanmış sahne.
+final _scene = find.byWidgetPredicate(
+  (w) => w is CustomPaint && w.painter is BirdScenePainter,
+);
 
 /// Testte rastgele nesnelerin sonucu bozmaması için tohumlu mantık.
 BirdLogic _logic() => BirdLogic(random: Random(1));
@@ -158,7 +164,8 @@ void main() {
   testWidgets('sürükleme kuşu yatayda hareket ettirir', (tester) async {
     final logic = _logic();
     await _pumpScreen(tester, logic: logic);
-    final width = tester.getSize(find.byKey(BirdScreen.playfieldKey)).width;
+    // Sürükleme, ortalanmış sahnenin genişliğine göre ölçeklenir.
+    final width = tester.getSize(_scene).width;
 
     await tester.drag(
       find.byKey(BirdScreen.playfieldKey),
@@ -439,6 +446,82 @@ void main() {
 
     expect(find.text('Oyun Duraklatıldı'), findsOneWidget);
     expect(find.text(PauseDialog.backgroundNote), findsOneWidget);
+  });
+
+  group('geniş ekranda oyun alanı', () {
+    for (final size in const [
+      Size(390, 844),
+      Size(1024, 1366),
+      Size(1920, 1080),
+      Size(2560, 1080),
+    ]) {
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}: çarpışma '
+          'kutusu kuş görseliyle örtüşür', (tester) async {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await _pumpScreen(tester, logic: _logic());
+        final field = tester.getSize(_scene);
+        expect(field, BirdScreen.fieldSizeFor(size));
+        expect(
+          field.width / field.height,
+          lessThanOrEqualTo(BirdScreen.maxFieldAspect + 1e-9),
+        );
+        // Sahne ekranda ortalanır.
+        expect(tester.getCenter(_scene).dx, closeTo(size.width / 2, 1e-6));
+
+        // Kuş görseli yüksekliğe göre çizilir (bkz. BirdScenePainter); en/boy
+        // oranı ~0.76–0.9. Kutu genişliği görsel genişliğini aşmamalı.
+        final boxWidth = BirdLogic.birdWidth * field.width;
+        final spriteHeight = BirdLogic.birdHeight * field.height * 1.45;
+        expect(boxWidth / spriteHeight, inInclusiveRange(0.3, 0.85));
+      });
+    }
+
+    testWidgets('sürükleme oyun alanı genişliğine göre ölçeklenir', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1920, 1080)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final logic = _logic();
+      await _pumpScreen(tester, logic: logic);
+      final field = tester.getSize(_scene);
+
+      await tester.drag(
+        find.byKey(BirdScreen.playfieldKey),
+        Offset(field.width * 0.2, 0),
+        touchSlopX: 0,
+      );
+      await tester.pump();
+      expect(logic.birdX, closeTo(0.7, 0.03));
+    });
+
+    testWidgets('kuşun üstüne düşen yem yakalanır, yanından geçen yakalanmaz', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1920, 1080)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final logic = _logic();
+      await _pumpScreen(tester, logic: logic);
+      _dropOnBird(logic, FoodKind.worm);
+      // Kutunun dışında, kuşun yanından düşen yem.
+      logic.spawn(
+        FoodKind.seed,
+        x: logic.birdX + BirdLogic.birdWidth,
+        y: BirdLogic.birdY - 0.12,
+      );
+      await _advance(tester, const Duration(milliseconds: 600));
+
+      expect(logic.score, FoodKind.worm.points);
+    });
   });
 
   for (final size in const [Size(320, 568), Size(1024, 1366)]) {
