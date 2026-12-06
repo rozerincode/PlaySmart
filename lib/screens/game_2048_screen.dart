@@ -136,10 +136,11 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
     return (previousBest, isNewRecord);
   }
 
-  /// Oyun bitmeden bırakılırken (yeniden başlat / ana menü) en az bir hamle
-  /// yapıldıysa skoru kaydeder; böylece uzun bir 2048 oyunu kaybolmaz.
+  /// Oyun bitmeden bırakılırken (yeniden başlat / ana menü) puan
+  /// kazanıldıysa skoru kaydeder; böylece uzun bir 2048 oyunu kaybolmaz.
+  /// Puansız (hiç birleştirme yapılmamış) oyun oynanma sayısını artırmaz.
   Future<void> _saveIfAbandoned() async {
-    if (_recorded || _logic.moves == 0) return;
+    if (_recorded || _logic.score == 0) return;
     _recorded = true;
     _stopwatch.stop();
     await _saveScore();
@@ -212,13 +213,16 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
       fromBackground: fromBackground,
     );
     if (!mounted) return;
-    setState(() => _paused = false);
     switch (action) {
       case PauseAction.resume:
+        setState(() => _paused = false);
         _stopwatch.start();
+      // Skor kaydedilirken oyun duraklatılmış kalır; böylece bu arada ikinci
+      // bir duraklatma penceresi açılamaz.
       case PauseAction.restart:
         await _saveIfAbandoned();
         if (!mounted) return;
+        setState(() => _paused = false);
         _restart();
       case PauseAction.exit:
         await _saveIfAbandoned();

@@ -317,6 +317,29 @@ void main() {
     expect(h.repository.saved, isEmpty);
   });
 
+  testWidgets('duraklat → ana menüye dön: hamle var ama puan yoksa skor '
+      'kaydedilmez', (tester) async {
+    // Tek taş sola kayar; birleştirme olmadığı için puan 0 kalır.
+    final logic = Game2048Logic.fromGrid([
+      [0, 2, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ], random: Random(0));
+    final h = await _pumpScreen(tester, logic: logic, pushed: true);
+    await _swipeLeft(tester);
+    expect(logic.moves, 1);
+    expect(logic.score, 0);
+
+    await tester.tap(find.byTooltip('Duraklat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ana Menüye Dön'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Game2048Screen), findsNothing);
+    expect(h.repository.saved, isEmpty);
+  });
+
   testWidgets('geri tuşu oyunu kapatmaz, duraklatır', (tester) async {
     await _pumpScreen(tester, logic: _simpleLogic(), pushed: true);
 
