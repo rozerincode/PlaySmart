@@ -117,7 +117,7 @@ ekranlarını içerir. Oyun kartları, oyun sahneleri, maskotlar ve kelime resim
 </table>
 <p>Çalışma GitHub üzerinde dal tabanlı yürütülmüştür: her iş <code>feature/&lt;kişi&gt;-&lt;konu&gt;</code> dalında
 yapılmış, <code>main</code> dalına doğrudan gönderim yapılmamış, değişiklikler Pull Request (PR) ile incelenip
-birleştirilmiştir. Proje boyunca <b>28 PR</b> açılıp birleştirilmiştir (Rozerin 16, Alperen 12). Commit
+birleştirilmiştir. Proje boyunca <b>36 PR</b> açılıp birleştirilmiştir (Rozerin 22, Alperen 14). Commit
 mesajları Türkçe ve Conventional Commits biçimindedir (<code>feat(2048): …</code>, <code>fix(uzayli): …</code>).
 Her PR, birleştirilmeden önce CI hattında biçim, statik analiz, test ve APK derleme adımlarından geçmek
 zorundadır; ayrıca CI'ın ürettiği APK telefona kurularak elle denenmiştir. Görev dağılımı ve ilerleme
@@ -217,7 +217,7 @@ bozuk kayıtlar atlanır, sağlamlar korunur (FOG-4). <code>durationSeconds</cod
 sayım ve duraklatma süreye sayılmaz.</p>
 
 <h3 id="klasor">3.4 Klasör Yapısı</h3>
-<pre class="tree">lib/                   44 Dart dosyası, ~10.500 satır
+<pre class="tree">lib/                   44 Dart dosyası, ~10.700 satır
 ├── main.dart, app.dart  giriş, MultiProvider, tema
 ├── screens/           splash, home, 5 oyun ekranı, game_routes
 ├── logic/             5 oyunun mantığı + combo_counter (ChangeNotifier)
@@ -230,7 +230,7 @@ sayım ve duraklatma süreye sayılmaz.</p>
 └── widgets/           game_card, game_detail_sheet, countdown_overlay,
                        pause_dialog, game_over_dialog, settings_sheet,
                        game_2048_board, mascot, bird_scene_painter
-test/                  29 test dosyası, 354 test
+test/                  29 test dosyası, 371 test
 ├── logic/ repository/ controllers/ models/ core/ theme/
 ├── screens/ widgets/  widget testleri
 └── helpers/           sahte skor deposu, pumpApp (390x844)
@@ -423,7 +423,7 @@ yanlış olanlar can götürür.</p>
 <p>Oyun mantığı arayüzden ayrıldığı için doğrudan birim testleriyle doğrulanabilmektedir. Ekranlar ve ortak bileşenler
 ise widget testleriyle, sahte bir skor deposu ve gerçek telefon boyutunda (390x844) açılarak sınanmıştır.</p>
 <div class="stats">
-  <div><b>354</b><span>test (birim + widget)</span></div>
+  <div><b>371</b><span>test (birim + widget)</span></div>
   <div><b>0</b><span>başarısız test</span></div>
   <div><b>%99,4</b><span>satır kapsaması</span></div>
   <div><b>%100</b><span>oyun mantığı kapsaması</span></div>
@@ -434,29 +434,29 @@ ise widget testleriyle, sahte bir skor deposu ve gerçek telefon boyutunda (390x
 <table>
   <thead><tr><th style="width:30%">Grup</th><th class="num" style="width:10%">Test</th><th>Neyi doğrular</th></tr></thead>
   <tbody>
-    <tr><td>Oyun mantığı (<code>test/logic</code>)</td><td class="num">142</td><td>2048 (31): birleşme kuralları, bir taşın tek hamlede tek kez birleşmesi, yeni taş, <code>isGameOver()</code>, geri alma · Matematik (40): soru üretimi, seviyeler, tam bölme, negatif sonuç olmaması, can, süre, puan formülü · Kelime (29): benzersiz şıklar, aynı kategoriden çeldirici, tekrar etmeyen sorular · Kuş (20) · Uzaylı (17) · Combo (5)</td></tr>
-    <tr><td>Ekranlar (<code>test/screens</code>)</td><td class="num">97</td><td>Oyun akışları, geri sayım, duraklatma, arka plana alma, skor kaydı, oyun sonu, geri tuşu, maskot tepkileri</td></tr>
-    <tr><td>Ortak bileşenler (<code>test/widgets</code>)</td><td class="num">60</td><td>Oyun kartı, detay sayfası, geri sayım, duraklatma, oyun sonu, 2048 tahtası, maskot, görsellerin varlığı</td></tr>
+    <tr><td>Oyun mantığı (<code>test/logic</code>)</td><td class="num">144</td><td>2048 (31): birleşme kuralları, bir taşın tek hamlede tek kez birleşmesi, yeni taş, <code>isGameOver()</code>, geri alma · Matematik (40): soru üretimi, seviyeler, tam bölme, negatif sonuç olmaması, can, süre, puan formülü · Kelime (31): benzersiz şıklar, aynı kategoriden çeldirici, tekrar etmeyen sorular, yakın anlamlı renklerin (red/scarlet) aynı soruda çıkmaması · Kuş (20) · Uzaylı (17) · Combo (5)</td></tr>
+    <tr><td>Ekranlar (<code>test/screens</code>)</td><td class="num">108</td><td>Oyun akışları, geri sayım, duraklatma, arka plana alma, skor kaydı, oyun sonu, geri tuşu, maskot tepkileri</td></tr>
+    <tr><td>Ortak bileşenler (<code>test/widgets</code>)</td><td class="num">64</td><td>Oyun kartı, detay sayfası, geri sayım, duraklatma, oyun sonu, 2048 tahtası, maskot, görsellerin varlığı</td></tr>
     <tr><td>Skor deposu (<code>test/repository</code>)</td><td class="num">25</td><td>Kaydet/oku, rekor güncelleme, kalıcılık, geçmiş, oyunların bağımsızlığı, sıfırlama, 8 bozuk veri senaryosu</td></tr>
     <tr><td>Denetleyiciler, model, tema, çekirdek</td><td class="num">30</td><td>Tema ve titreşim tercihleri, rekor bildirimi, bilinmeyen oyun kimliği, yazı boyutları, oranlı ölçüler, sayı biçimi</td></tr>
-    <tr><td><b>Toplam</b></td><td class="num"><b>354</b></td><td></td></tr>
+    <tr><td><b>Toplam</b></td><td class="num"><b>371</b></td><td></td></tr>
   </tbody>
 </table>
 
 <h3>Kod kapsaması</h3>
-<p><code>flutter test --coverage</code> çıktısına göre test sırasında yüklenen 37 kaynak dosyada 4.049 satırın 4.023'ü
+<p><code>flutter test --coverage</code> çıktısına göre test sırasında yüklenen 37 kaynak dosyada 4.102 satırın 4.076'sı
 çalıştırılmıştır (<b>%99,4</b>). Kapsama raporunda yer almayan yedi dosya (<code>main.dart</code>, kelime listesi, renk sabitleri,
 soyut depo arayüzü gibi) çalıştırılabilir satır içermeyen tanım dosyalarıdır.</p>
 <table class="keep">
   <thead><tr><th>Klasör</th><th class="num">Satır</th><th class="num">Çalışan</th><th class="num">Kapsama</th></tr></thead>
   <tbody>
-    <tr><td>logic/</td><td class="num">557</td><td class="num">557</td><td class="num">%100</td></tr>
+    <tr><td>logic/</td><td class="num">561</td><td class="num">561</td><td class="num">%100</td></tr>
     <tr><td>repository/, controllers/, theme/, app.dart</td><td class="num">165</td><td class="num">165</td><td class="num">%100</td></tr>
-    <tr><td>widgets/</td><td class="num">1.161</td><td class="num">1.156</td><td class="num">%99,6</td></tr>
-    <tr><td>screens/</td><td class="num">2.078</td><td class="num">2.067</td><td class="num">%99,5</td></tr>
+    <tr><td>widgets/</td><td class="num">1.176</td><td class="num">1.171</td><td class="num">%99,6</td></tr>
+    <tr><td>screens/</td><td class="num">2.112</td><td class="num">2.101</td><td class="num">%99,5</td></tr>
     <tr><td>core/</td><td class="num">32</td><td class="num">30</td><td class="num">%93,8</td></tr>
     <tr><td>models/</td><td class="num">56</td><td class="num">48</td><td class="num">%85,7</td></tr>
-    <tr><td><b>Toplam</b></td><td class="num"><b>4.049</b></td><td class="num"><b>4.023</b></td><td class="num"><b>%99,4</b></td></tr>
+    <tr><td><b>Toplam</b></td><td class="num"><b>4.102</b></td><td class="num"><b>4.076</b></td><td class="num"><b>%99,4</b></td></tr>
   </tbody>
 </table>
 
@@ -466,7 +466,7 @@ soyut depo arayüzü gibi) çalıştırılabilir satır içermeyen tanım dosyal
 ...
 00:09 +352: test/widgets/game_detail_sheet_test.dart: Hızlı Matematik: seçilen zorluk oyuna aktarılır
 00:09 +353: test/widgets/game_detail_sheet_test.dart: Hızlı Matematik: zorluk seçilmezse Orta ile açılır
-00:09 +354: All tests passed!
+00:09 +371: All tests passed!
 
 $ flutter analyze
 No issues found!</pre>
@@ -480,7 +480,7 @@ doğrulama; Kuş Oyunu'nda kuşu sürükleme ve geri tuşuyla duraklatma; Uzayl�
 <p>Her PR'da ve <code>main</code>'e her gönderimde GitHub Actions şu adımları çalıştırır; bir adım başarısızsa PR birleştirilemez:</p>
 <pre>1. dart format --set-exit-if-changed .          biçim
 2. flutter analyze --fatal-infos --fatal-warnings  sıfır uyarı
-3. flutter test --coverage                        354 test + kapsam raporu (artifact)
+3. flutter test --coverage                        371 test + kapsam raporu (artifact)
 4. flutter build apk --release                    APK (artifact) — ~6 dk</pre>
 <p>CI'ın ürettiği APK, PR birleştirilmeden önce telefona kurularak elle de denenmiştir; örneğin Uzaylı Avı'ndaki patlama
 efektlerinin birikmesi hatası (§9) bu yolla bulunmuştur.</p>
@@ -601,7 +601,7 @@ fonksiyonel olmayan gereksinimin hepsi karşılanmış ve testlerle doğrulanmı
 <h3>Güçlü yanlar</h3>
 <ul>
   <li><b>Temiz mimari:</b> Oyun kuralları arayüzden tamamen ayrı; aynı mantık sınıfları hem ekranda hem testte kullanılıyor.</li>
-  <li><b>Test güvencesi:</b> 354 otomatik test, %99,4 satır kapsaması (mantıkta %100) ve cihazda çalışan beş uçtan uca akış.</li>
+  <li><b>Test güvencesi:</b> 371 otomatik test, %99,4 satır kapsaması (mantıkta %100) ve cihazda çalışan beş uçtan uca akış.</li>
   <li><b>Profesyonel iş akışı:</b> 28 incelenmiş PR, her değişiklikte otomatik biçim/analiz/test/APK, sıfır lint uyarısı ve belgelenmiş kod.</li>
   <li><b>Özgün görsel kimlik:</b> 150'ye yakın elle çizim tarzı illüstrasyon, maskotlar ve tutarlı açık/koyu tema.</li>
   <li><b>Kullanıcı deneyimi:</b> Kesintiye dayanıklı oyun akışı (arka plan, geri tuşu), anlamlı geri bildirimler, öğretici kelime resimleri.</li>
