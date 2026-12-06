@@ -32,7 +32,8 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] `test/logic/english_logic_test.dart`
 
 ### Figma
-- [ ] Tasarım sistemi (renk/yazı stilleri), ana menü, "Nasıl oynanır?" detay sayfası, ayarlar, duraklatma ve oyun sonu ekranları (açık + koyu)
+- [x] Tasarım sistemi (renk/yazı stilleri), ana menü, "Nasıl oynanır?" detay sayfası ve ayarlar (açık + koyu) — dışa aktarılan ekranlar: `docs/figma/`
+- Duraklatma ve oyun sonu ekranları Alperen'e devredildi (aşağıda)
 
 ## Bekir Alperen AYGÜN (`alperen1143`)
 
@@ -55,6 +56,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 
 ### Figma
 - [ ] Oyun ekranları, açılış ve geri sayım: Figma'da tasarlanıp tasarlanmayacağına Alperen karar verir (oyun görselleri onun kontrolünde)
+- [ ] Rozerin'den devralınan: ana menü kartlarına oyun görselleri, duraklatma ve oyun sonu ekranları (açık + koyu), PNG dışa aktarma ve paylaşım linki — ölçüler ve yapılacaklar: `docs/figma/README.md`
 
 ## Ortak (birlikte)
 
