@@ -10,6 +10,7 @@ void main() {
     WidgetTester tester, {
     bool fromBackground = false,
     bool dark = false,
+    int score = 320,
   }) async {
     final results = <PauseAction>[];
     await pumpThemed(
@@ -18,7 +19,7 @@ void main() {
         open: (context) => showPauseDialog(
           context,
           game: GameId.math,
-          score: 320,
+          score: score,
           fromBackground: fromBackground,
         ),
         onResult: results.add,
@@ -40,6 +41,11 @@ void main() {
     expect(find.text('Yeniden Başlat'), findsOneWidget);
     expect(find.text('Ana Menüye Dön'), findsOneWidget);
     expect(find.text(PauseDialog.backgroundNote), findsNothing);
+  });
+
+  testWidgets('skor binlik ayraçla gösterilir', (tester) async {
+    await openDialog(tester, score: 12500);
+    expect(find.text('Skorun: 12.500'), findsOneWidget);
   });
 
   testWidgets('arka plan notu yalnızca fromBackground ile görünür', (

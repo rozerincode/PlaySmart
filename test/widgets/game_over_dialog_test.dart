@@ -51,7 +51,7 @@ void main() {
 
     expect(find.text('Oyun Bitti'), findsOneWidget);
     expect(find.text('860'), findsOneWidget);
-    expect(find.text('Rekor: 1480'), findsOneWidget);
+    expect(find.text('Rekor: 1.480'), findsOneWidget);
     expect(find.byIcon(Icons.emoji_events_rounded), findsNothing);
     expect(find.byIcon(GameId.alien.icon), findsOneWidget);
   });
@@ -84,12 +84,12 @@ void main() {
     );
 
     expect(find.text('Yeni Rekor! 🎉'), findsOneWidget);
-    expect(find.text('Eski rekor: 1250'), findsOneWidget);
+    expect(find.text('Eski rekor: 1.250'), findsOneWidget);
     expect(find.byIcon(Icons.emoji_events_rounded), findsOneWidget);
     expect(confettiOf(tester).state, ConfettiControllerState.playing);
 
     await tester.pump(const Duration(seconds: 3));
-    expect(find.text('1480'), findsOneWidget);
+    expect(find.text('1.480'), findsOneWidget);
   });
 
   testWidgets('ilk oyunda rekor kırılınca "İlk rekorun!" yazar', (
