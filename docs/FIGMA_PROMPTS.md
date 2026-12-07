@@ -439,5 +439,5 @@ actions on the right: text button "Vazgeç" (brand purple) and filled button
 - [ ] Her ekranın açık + koyu varyasyonu var
 - [ ] Butonlar, kartlar, kalpler, combo rozeti, şıklar **Component** (varyantlarıyla)
 - [ ] Ekranlar Prototype modunda birbirine bağlı (menü → detay → geri sayım → oyun → oyun sonu)
-- [ ] Figma paylaşım linki (görüntüleme) rapora eklendi (§4.4)
-- [ ] Ekranlar `docs/rapor/img/figma/` altına PNG olarak aktarıldı
+- [x] Figma paylaşım linki (görüntüleme) rapora eklendi (§4.4)
+- [x] Ekranlar `docs/figma/` altına PNG olarak aktarıldı
