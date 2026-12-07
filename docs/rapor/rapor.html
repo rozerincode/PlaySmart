@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>PlaySmart — Dönem Sonu Proje Raporu</title>
+<link rel="stylesheet" href="rapor.css">
+</head>
+<body>
+
+<!-- Kaynak dosya. PDF: python tool/report/build_report.py
+     İçindekiler sayfa numaraları ve sayfa alt bilgisi derleme betiği tarafından eklenir. -->
+
+<div class="cover">
+  <div class="inst">
+    T.C.<br>
+    <span class="uni">SİİRT ÜNİVERSİTESİ</span><br>
+    MÜHENDİSLİK FAKÜLTESİ<br>
+    BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ
+  </div>
+  <div class="course">BMH309 MOBİL CİHAZ PROGRAMLAMA</div>
+  <div class="kind">DÖNEM SONU PROJE RAPORU</div>
+  <h1>PlaySmart</h1>
+  <div class="subtitle">Flutter ile Geliştirilmiş 5 Mini Oyunlu Mobil Uygulama</div>
+  <div class="people">
+    <b>Hazırlayanlar</b>
+    <table>
+      <tr><td>Rozerin DEVECİ</td><td>240304016</td></tr>
+      <tr><td>Bekir Alperen AYGÜN</td><td>250304105</td></tr>
+    </table>
+    <b>Ders Sorumlusu</b>
+    <table><tr><td>Dr. Öğr. Üyesi Fesih KESKİN</td></tr></table>
+  </div>
+  <div class="place">SİİRT — 2026</div>
+</div>
+
+<nav class="toc">
+  <h2>İçindekiler</h2>
+  <ol>
+    <li class="l1"><a href="#giris">1. Giriş</a><span class="dots"></span><span class="pg" data-ref="giris"></span></li>
+    <li class="l2"><a href="#amac">1.1 Projenin Amacı</a><span class="dots"></span><span class="pg" data-ref="amac"></span></li>
+    <li class="l2"><a href="#kapsam">1.2 Kapsam</a><span class="dots"></span><span class="pg" data-ref="kapsam"></span></li>
+    <li class="l2"><a href="#ekip">1.3 Ekip ve Çalışma Yöntemi</a><span class="dots"></span><span class="pg" data-ref="ekip"></span></li>
+    <li class="l1"><a href="#gereksinim">2. Gereksinimler</a><span class="dots"></span><span class="pg" data-ref="gereksinim"></span></li>
+    <li class="l2"><a href="#fg">2.1 Fonksiyonel Gereksinimler</a><span class="dots"></span><span class="pg" data-ref="fg"></span></li>
+    <li class="l2"><a href="#fog">2.2 Fonksiyonel Olmayan Gereksinimler</a><span class="dots"></span><span class="pg" data-ref="fog"></span></li>
+    <li class="l1"><a href="#mimari">3. Mimari</a><span class="dots"></span><span class="pg" data-ref="mimari"></span></li>
+    <li class="l2"><a href="#katman">3.1 Katman Yapısı</a><span class="dots"></span><span class="pg" data-ref="katman"></span></li>
+    <li class="l2"><a href="#desen">3.2 Kullanılan Tasarım Desenleri</a><span class="dots"></span><span class="pg" data-ref="desen"></span></li>
+    <li class="l2"><a href="#model">3.3 Veri Modeli ve Kalıcılık</a><span class="dots"></span><span class="pg" data-ref="model"></span></li>
+    <li class="l2"><a href="#klasor">3.4 Klasör Yapısı</a><span class="dots"></span><span class="pg" data-ref="klasor"></span></li>
+    <li class="l1"><a href="#arayuz">4. Arayüz Tasarımı</a><span class="dots"></span><span class="pg" data-ref="arayuz"></span></li>
+    <li class="l2"><a href="#ekranlar">4.1 Tasarlanan Ekranlar</a><span class="dots"></span><span class="pg" data-ref="ekranlar"></span></li>
+    <li class="l2"><a href="#karar">4.2 Tasarım Kararları</a><span class="dots"></span><span class="pg" data-ref="karar"></span></li>
+    <li class="l2"><a href="#illustrasyon">4.3 Elle Çizim Tarzı İllüstrasyonlar</a><span class="dots"></span><span class="pg" data-ref="illustrasyon"></span></li>
+    <li class="l2"><a href="#figma">4.4 Figma Tasarımları</a><span class="dots"></span><span class="pg" data-ref="figma"></span></li>
+    <li class="l1"><a href="#oyunlar">5. Oyunlar</a><span class="dots"></span><span class="pg" data-ref="oyunlar"></span></li>
+    <li class="l2"><a href="#o2048">5.1 2048</a><span class="dots"></span><span class="pg" data-ref="o2048"></span></li>
+    <li class="l2"><a href="#omat">5.2 Hızlı Matematik</a><span class="dots"></span><span class="pg" data-ref="omat"></span></li>
+    <li class="l2"><a href="#okel">5.3 İngilizce Kelime</a><span class="dots"></span><span class="pg" data-ref="okel"></span></li>
+    <li class="l2"><a href="#okus">5.4 Kuş Oyunu</a><span class="dots"></span><span class="pg" data-ref="okus"></span></li>
+    <li class="l2"><a href="#ouz">5.5 Uzaylı Avı</a><span class="dots"></span><span class="pg" data-ref="ouz"></span></li>
+    <li class="l2"><a href="#ortak">5.6 Tüm Oyunlarda Ortak Özellikler</a><span class="dots"></span><span class="pg" data-ref="ortak"></span></li>
+    <li class="l1"><a href="#teknoloji">6. Kullanılan Teknolojiler</a><span class="dots"></span><span class="pg" data-ref="teknoloji"></span></li>
+    <li class="l1"><a href="#test">7. Test Sonuçları</a><span class="dots"></span><span class="pg" data-ref="test"></span></li>
+    <li class="l1"><a href="#ekran">8. Ekran Görüntüleri</a><span class="dots"></span><span class="pg" data-ref="ekran"></span></li>
+    <li class="l1"><a href="#zorluk">9. Karşılaşılan Zorluklar</a><span class="dots"></span><span class="pg" data-ref="zorluk"></span></li>
+    <li class="l1"><a href="#sonuc">10. Sonuç ve Değerlendirme</a><span class="dots"></span><span class="pg" data-ref="sonuc"></span></li>
+    <li class="l1"><a href="#kaynak">11. Kaynaklar</a><span class="dots"></span><span class="pg" data-ref="kaynak"></span></li>
+  </ol>
+</nav>
+
+<!-- ======================= 1. GİRİŞ ======================= -->
+<section class="chapter" id="giris">
+<h2>1. Giriş</h2>
+<p>Bu rapor, Siirt Üniversitesi Bilgisayar Mühendisliği Bölümü BMH309 Mobil Cihaz Programlama
+dersi kapsamında geliştirilen PlaySmart mobil uygulamasını anlatmaktadır. PlaySmart, tek bir
+uygulama içinde beş farklı mini oyun sunan, Dart dili ve Flutter çatısıyla geliştirilmiş bir mobil
+uygulamadır. Proje akademik amaçlıdır; uygulama mağazalarında yayınlanması hedeflenmemektedir.</p>
+<p>Rapor, dönem başında hazırlanan ön raporun tamamlanmış hâlidir: ön rapordaki gereksinimler
+(FG-1…FG-10, FOG-1…FOG-7) değiştirilmeden korunmuş, her birinin uygulamada nasıl karşılandığı
+eklenmiş; planlanan mimari, oyunlar ve testler gerçekleşen durumla güncellenmiştir.</p>
+
+<h3 id="amac">1.1 Projenin Amacı</h3>
+<p>Projenin temel amacı, ders boyunca işlenen mobil programlama konularını tek bir bütünlüklü
+uygulamada uygulamalı olarak göstermektir. Bu konular arasında widget yapısı ve ekran yönetimi,
+dokunma ve kaydırma hareketlerinin algılanması, zamanlayıcılar ve animasyonlar, durum yönetimi,
+yerel veri saklama, uygulama yaşam döngüsü ve birim testleri yer almaktadır. Her oyun bu konuların
+farklı bir bölümüne odaklanacak şekilde seçilmiştir.</p>
+<p>İkinci amaç, gerçek bir yazılım ekibinin çalışma düzenini uygulamaktır: katmanlı mimari,
+otomatik testler, sürekli entegrasyon (CI), kod incelemeli dal tabanlı iş akışı ve belgelenmiş kod.</p>
+
+<h3 id="kapsam">1.2 Kapsam</h3>
+<p>Uygulama aşağıdaki beş oyunu içermektedir:</p>
+<ul>
+  <li><b>2048:</b> 4x4 tablo üzerinde kaydırarak aynı sayıları birleştirme oyunu.</li>
+  <li><b>Hızlı Matematik:</b> Süre sınırlı, çoktan seçmeli aritmetik soruları; üç zorluk seviyesi.</li>
+  <li><b>İngilizce Kelime:</b> Resimli Türkçe kelimenin İngilizce karşılığını bulma; beş kategori, 125 kelime.</li>
+  <li><b>Kuş Oyunu:</b> Düşen yiyeceklerden doğru olanları yakalama.</li>
+  <li><b>Uzaylı Avı:</b> Rastgele beliren uzaylılara dokunarak refleks ölçme.</li>
+</ul>
+<p>Bunlara ek olarak uygulama; açılış ekranı, istatistik özetli ana menü, her oyun için kuralları
+ve rekoru gösteren detay sayfası (Kelime için kategori, Matematik için zorluk seçimi), ayarlar
+(tema: sistem/açık/koyu, titreşim, skorları sıfırlama), oyun başına en yüksek skor, son skor ve
+oynanma sayısının saklanması ve tüm oyunlarda ortak olan geri sayım, duraklatma ve oyun sonu
+ekranlarını içerir. Oyun kartları, oyun sahneleri, maskotlar ve kelime resimleri elle çizim
+(çocuk kitabı) tarzı illüstrasyonlarla hazırlanmıştır.</p>
+
+<h3 id="ekip">1.3 Ekip ve Çalışma Yöntemi</h3>
+<table class="keep">
+  <thead><tr><th style="width:24%">Üye</th><th>Sorumluluk alanı</th></tr></thead>
+  <tbody>
+    <tr><td><b>Rozerin DEVECİ</b></td><td>Proje iskeleti ve altyapı (model, skor deposu, tema, ayarlar), açılış ekranı,
+      ana menü ve oyun detay sayfası, 2048 ve İngilizce Kelime (mantık + ekran), uygulama ikonu, README, Figma tasarımları.</td></tr>
+    <tr><td><b>Bekir Alperen AYGÜN</b></td><td>GitHub Actions CI hattı, ortak geri sayım / duraklatma / oyun sonu bileşenleri,
+      Hızlı Matematik, Kuş Oyunu ve Uzaylı Avı (mantık + ekran), entegrasyon testleri, elle çizim illüstrasyonlar ve maskotlar.</td></tr>
+  </tbody>
+</table>
+<p>Çalışma GitHub üzerinde dal tabanlı yürütülmüştür: her iş <code>feature/&lt;kişi&gt;-&lt;konu&gt;</code> dalında
+yapılmış, <code>main</code> dalına doğrudan gönderim yapılmamış, değişiklikler Pull Request (PR) ile incelenip
+birleştirilmiştir. Proje boyunca <b>36 PR</b> açılıp birleştirilmiştir (Rozerin 22, Alperen 14). Commit
+mesajları Türkçe ve Conventional Commits biçimindedir (<code>feat(2048): …</code>, <code>fix(uzayli): …</code>).
+Her PR, birleştirilmeden önce CI hattında biçim, statik analiz, test ve APK derleme adımlarından geçmek
+zorundadır; ayrıca CI'ın ürettiği APK telefona kurularak elle denenmiştir. Görev dağılımı ve ilerleme
+<code>docs/GOREV_DAGILIMI.md</code> dosyasında kutucuklarla izlenmiştir.</p>
+</section>
+
+<!-- ======================= 2. GEREKSİNİMLER ======================= -->
+<section class="chapter" id="gereksinim">
+<h2>2. Gereksinimler</h2>
+<p>Ön rapordaki gereksinimler aynen korunmuştur. Tablolara, her gereksinimin uygulamada nerede
+karşılandığı ve hangi testlerle doğrulandığı eklenmiştir. Tüm gereksinimler karşılanmıştır.</p>
+
+<h3 id="fg">2.1 Fonksiyonel Gereksinimler</h3>
+<table>
+  <thead><tr><th style="width:8%">No</th><th style="width:44%">Gereksinim</th><th>Karşılayan bileşen / doğrulama</th><th style="width:8%">Durum</th></tr></thead>
+  <tbody>
+    <tr><td class="id">FG-1</td><td>Kullanıcı ana menüden beş oyundan birini seçerek başlatabilmelidir.</td><td><code>HomeScreen</code>, <code>GameDetailSheet</code>, <code>game_routes.dart</code>; entegrasyon testleri beş oyunu menüden açar.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-2</td><td>Ana menüde her oyun kartında oyun adı, simgesi ve en yüksek skoru gösterilmelidir.</td><td><code>GameCard</code> (illüstrasyon, ad, rekor); <code>game_card_test</code>.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-3</td><td>Her oyun başlamadan önce 3-2-1 geri sayımı gösterilmelidir.</td><td><code>CountdownOverlay</code>; arka plana alınırsa durur, dönüşte baştan sayar.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-4</td><td>Kullanıcı oyun sırasında oyunu duraklatıp devam ettirebilmelidir.</td><td><code>showPauseDialog</code> (Devam Et / Yeniden Başlat / Ana Menü); geri tuşu da duraklatır.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-5</td><td>Uygulama arka plana alındığında aktif oyun otomatik duraklatılmalıdır.</td><td><code>AutoPauseMixin</code> (<code>WidgetsBindingObserver</code>); <code>auto_pause_test</code>.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-6</td><td>Oyun bitince skor ve rekor gösterilmeli; rekor kırılırsa konfeti, "Tekrar Oyna" seçeneği.</td><td><code>showGameOverDialog</code>: sayarak artan skor, kupa + konfeti, oyuna özel istatistik kartları.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-7</td><td>En yüksek skor, son skor ve oynanma sayısı cihazda kalıcı saklanmalıdır.</td><td><code>LocalScoreRepository</code> (SharedPreferences) + son 20 oyunun geçmişi; 25 depo testi.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-8</td><td>Kullanıcı açık ve koyu tema arasında geçiş yapabilmelidir.</td><td><code>SettingsController</code>: sistem / açık / koyu, tercih kalıcı; ana menüde hızlı geçiş düğmesi.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-9</td><td>Önemli oyun anlarında hafif titreşim geri bildirimi verilmelidir.</td><td><code>HapticFeedback.lightImpact()</code>; ayarlardan kapatılabilir (<code>hapticsEnabled</code>).</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-10</td><td>Matematik ve Kelime oyunlarında art arda doğrular puan çarpanı (combo) kazandırmalıdır.</td><td>Ortak <code>ComboCounter</code>: 3 doğruda x2, 6 doğruda x3; <code>combo_counter_test</code>.</td><td class="ok">✓</td></tr>
+  </tbody>
+</table>
+
+<h3 id="fog">2.2 Fonksiyonel Olmayan Gereksinimler</h3>
+<table>
+  <thead><tr><th style="width:8%">No</th><th style="width:40%">Gereksinim</th><th>Nasıl karşılandı</th><th style="width:8%">Durum</th></tr></thead>
+  <tbody>
+    <tr><td class="id">FOG-1</td><td><b>Uyumluluk:</b> Ölçüler ekrana oranlı (MediaQuery) olmalı.</td><td><code>core/responsive.dart</code> (<code>context.sp()</code>, <code>wp()</code>, <code>hp()</code>) ve <code>LayoutBuilder</code>; oyun mantıkları 0..1 oranlı koordinat kullanır. Telefon ve tablet boyutunda widget testleri.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FOG-2</td><td><b>Performans:</b> Sürekli hareketli oyunlarda Ticker tabanlı döngü.</td><td>Kuş, Uzaylı ve Matematik süresi <code>SingleTickerProviderStateMixin</code> + <code>createTicker</code>; Kuş sahnesi tek <code>CustomPaint</code> katmanında, <code>RepaintBoundary</code> içinde çizilir.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FOG-3</td><td><b>Kaynak yönetimi:</b> Timer ve AnimationController <code>dispose()</code> içinde bırakılmalı.</td><td>Tüm Ticker, Timer, AnimationController ve çözülmüş görseller <code>dispose()</code> içinde serbest bırakılır; widget testleri ekran kapandıktan sonra bekleyen zamanlayıcı kalmadığını doğrular.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FOG-4</td><td><b>Sağlamlık:</b> Bozuk/eksik veri uygulamayı çökertmemeli.</td><td>Yanlış türdeki, negatif ya da bozuk kayıtlar varsayılan değere düşer; bilinmeyen oyun kimliği hata vermez. 8 ayrı "bozuk veri" testi.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FOG-5</td><td><b>Kod kalitesi:</b> Sıfır lint uyarısı, null-safety, DartDoc.</td><td>Katı <code>analysis_options.yaml</code>; CI'da <code>flutter analyze --fatal-infos --fatal-warnings</code> sıfır uyarı; tüm public sınıf ve metotlarda Türkçe DartDoc.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FOG-6</td><td><b>Test edilebilirlik:</b> Oyun mantığı arayüzden ayrı ve birim testli.</td><td>Altı mantık sınıfı widget içermez, <code>Random</code> constructor'dan verilir; 142 mantık testi, mantık katmanında <b>%100</b> satır kapsaması.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FOG-7</td><td><b>Sürekli entegrasyon:</b> Her push'ta biçim, analiz, test ve APK.</td><td>GitHub Actions: <code>dart format</code> → <code>flutter analyze</code> → <code>flutter test --coverage</code> → sürüm APK'sı (artifact).</td><td class="ok">✓</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ======================= 3. MİMARİ ======================= -->
+<section class="chapter" id="mimari">
+<h2>3. Mimari</h2>
+<p>Uygulama, sorumlulukların birbirinden ayrıldığı katmanlı bir mimariyle geliştirilmiştir. Arayüz
+katmanı yalnızca görüntülemeden sorumludur; oyun kuralları ve durum bilgisi mantık katmanında
+tutulur; veri saklama ise soyut bir arayüzün arkasına gizlenmiştir. <b>Hiçbir oyun kuralı widget
+içinde yazılmamıştır.</b></p>
+
+<h3 id="katman">3.1 Katman Yapısı</h3>
+<div class="arch">
+  <div class="layer"><b>Arayüz — screens/, widgets/</b><span>Ekranlar, oyun tahtası, diyaloglar, maskot</span></div>
+  <div class="arrow">context.watch / context.read (provider)</div>
+  <div class="layer fill"><b>Mantık — logic/ (ChangeNotifier)</b><span>Oyun durumu, süre, can, skor, combo</span></div>
+  <div class="arrow">oyun bitince GameScore</div>
+  <div class="layer"><b>Denetleyiciler — controllers/</b><span>StatsController, SettingsController</span></div>
+  <div class="arrow">ScoreRepository arayüzü</div>
+  <div class="layer fill"><b>ScoreRepository (soyut)</b><span>getStats, record, history, clearAll</span></div>
+  <div class="arrow">gerçekleştirim</div>
+  <div class="layer"><b>LocalScoreRepository</b><span>SharedPreferences</span></div>
+</div>
+<table>
+  <thead><tr><th style="width:26%">Katman</th><th>Sorumluluk</th></tr></thead>
+  <tbody>
+    <tr><td>Arayüz (screens, widgets)</td><td>Ekranların çizilmesi, dokunma/kaydırma/sürükleme hareketlerinin algılanıp mantık katmanına iletilmesi, animasyonlar ve geri bildirim.</td></tr>
+    <tr><td>Mantık (logic)</td><td>Her oyunun kuralları, skor, can, süre ve combo hesapları. Flutter widget'larına bağımlı değildir; <code>ChangeNotifier</code> ile değişiklikleri arayüze bildirir. Zaman, arayüzün Ticker'ı tarafından <code>update(dt)</code>/<code>tick(dt)</code> ile verilir; bu sayede testlerde zaman elle ilerletilebilir.</td></tr>
+    <tr><td>Denetleyiciler (controllers)</td><td><code>StatsController</code> skoru kaydeder, rekor kırıldıysa <code>true</code> döner ve ana menüyü günceller. <code>SettingsController</code> tema ve titreşim tercihini saklar.</td></tr>
+    <tr><td>Depo (repository)</td><td>Skorların okunup yazılması: soyut <code>ScoreRepository</code> ve SharedPreferences tabanlı <code>LocalScoreRepository</code>.</td></tr>
+    <tr><td>Model (models), veri (data)</td><td><code>GameScore</code>, <code>GameStats</code>, <code>GameId</code>, <code>WordPair</code>; 125 kelimelik <code>words.dart</code> ve oyun kuralları.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="desen">3.2 Kullanılan Tasarım Desenleri</h3>
+<ul>
+  <li><b>Repository deseni:</b> Veri erişimi <code>ScoreRepository</code> arayüzü arkasında soyutlanmıştır. Testlerde gerçek depolama yerine <code>FakeScoreRepository</code> kullanılır; ileride farklı bir depolamaya geçmek yalnızca yeni bir gerçekleştirim yazmayı gerektirir.</li>
+  <li><b>Observer deseni:</b> <code>ChangeNotifier</code> ve <code>provider</code> ile mantık katmanındaki her değişiklik, onu dinleyen widget'ları yeniden çizer. Kuş Oyunu'nda painter doğrudan mantığı dinler (<code>repaint: logic</code>); böylece her karede widget ağacı yeniden kurulmaz.</li>
+  <li><b>Bağımlılık enjeksiyonu:</b> Depo ve denetleyiciler uygulamanın tepesinden <code>MultiProvider</code> ile verilir; denetleyiciler somut sınıfa değil arayüze bağımlıdır. Mantık sınıfları <code>Random</code> nesnesini constructor'dan opsiyonel alır (testte sabit tohum).</li>
+  <li><b>Yaşam döngüsü gözlemi:</b> <code>AutoPauseMixin</code>, <code>WidgetsBindingObserver</code> ile uygulamanın arka plana geçişini izler ve her oyun ekranına aynı davranışı tek satırla kazandırır.</li>
+  <li><b>Olay nesneleri:</b> Matematik, Kuş ve Uzaylı mantıkları her cevap/yakalama/vuruş için benzersiz kimlikli bir olay (<code>MathAnswerEvent</code>, <code>CatchEvent</code>, <code>AlienHitEvent</code>) üretir; arayüz animasyon ve titreşimi bu olaylara göre bir kez oynatır.</li>
+</ul>
+
+<h3 id="model">3.3 Veri Modeli ve Kalıcılık</h3>
+<pre>class GameScore {               class GameStats {
+  final String gameId;            final int highScore;
+  final int score;                final int lastScore;
+  final DateTime playedAt;        final int playCount;
+  final int durationSeconds;    }
+}</pre>
+<p>Oyun bitince ekran bir <code>GameScore</code> oluşturup <code>StatsController.record()</code>'a verir. Depo her oyun
+için en yüksek skoru, son skoru ve oynanma sayısını <code>score.&lt;oyun&gt;.&lt;alan&gt;</code> anahtarlarıyla, ayrıca son 20
+oyunun geçmişini JSON olarak saklar. Oyun kimlikleri <code>GameId</code> enum'unun kalıcı <code>key</code> değerleridir
+(ör. <code>GameId.math.key</code>). Okunan değer yanlış türde, negatif ya da bozuksa varsayılan değer döner; geçmişteki
+bozuk kayıtlar atlanır, sağlamlar korunur (FOG-4). <code>durationSeconds</code> oyun mantığının ölçtüğü süredir; geri
+sayım ve duraklatma süreye sayılmaz.</p>
+
+<h3 id="klasor">3.4 Klasör Yapısı</h3>
+<pre class="tree">lib/                   44 Dart dosyası, ~10.700 satır
+├── main.dart, app.dart  giriş, MultiProvider, tema
+├── screens/           splash, home, 5 oyun ekranı, game_routes
+├── logic/             5 oyunun mantığı + combo_counter (ChangeNotifier)
+├── controllers/       stats_controller, settings_controller
+├── repository/        score_repository (soyut), local_score_repository
+├── models/            game_score, game_stats, game_id, word_pair
+├── data/              words.dart (125 kelime), game_guides.dart
+├── core/              responsive (FOG-1), auto_pause (FG-5), format
+├── theme/             app_colors, app_theme (açık/koyu), paletler
+└── widgets/           game_card, game_detail_sheet, countdown_overlay,
+                       pause_dialog, game_over_dialog, settings_sheet,
+                       game_2048_board, mascot, bird_scene_painter
+test/                  29 test dosyası, 371 test
+├── logic/ repository/ controllers/ models/ core/ theme/
+├── screens/ widgets/  widget testleri
+└── helpers/           sahte skor deposu, pumpApp (390x844)
+integration_test/      5 oyunun uçtan uca akışları (cihazda)
+assets/                gömülü Nunito, illüstrasyonlar, ikon
+tool/                  ekran görüntüsü, ikon, görsel ve rapor betikleri
+.github/workflows/     ci.yml — CI hattı</pre>
+</section>
+
+<!-- ======================= 4. ARAYÜZ ======================= -->
+<section class="chapter" id="arayuz">
+<h2>4. Arayüz Tasarımı</h2>
+<p>Ekranların yerleşimi ve renk/yazı sistemi kodlamadan önce Figma için hazırlanan ayrıntılı tasarım
+tarifine (<code>docs/FIGMA_PROMPTS.md</code>) göre belirlenmiştir. Renkler ve yazı stilleri Flutter tarafında tek yerde
+(<code>theme/app_colors.dart</code>, <code>theme/app_theme.dart</code>) tanımlanmış, hiçbir ekranda renk sabit olarak yazılmamıştır.
+Ölçüler koda sabit piksel olarak aktarılmamış, ekran boyutuna oranlı değerlere dönüştürülmüştür (FOG-1).</p>
+
+<h3 id="ekranlar">4.1 Tasarlanan Ekranlar</h3>
+<ul>
+  <li>Açılış (splash) ekranı: logo, slogan ve yükleme animasyonu</li>
+  <li>Ana menü: karşılama, toplam oyun/oynanan istatistiği, beş illüstrasyonlu oyun kartı</li>
+  <li>Oyun detay sayfası: rekor, oynanma sayısı, "Nasıl oynanır?" kuralları, kategori/zorluk seçimi</li>
+  <li>Ayarlar sayfası: tema, titreşim, skorları sıfırlama</li>
+  <li>Beş oyunun oyun ekranları</li>
+  <li>Geri sayım katmanı, duraklatma penceresi ve oyun sonu ekranı</li>
+  <li>Tüm ekranların açık ve koyu tema varyasyonları</li>
+</ul>
+
+<h3 id="karar">4.2 Tasarım Kararları</h3>
+<p>Tüm uygulamada okunaklı ve yuvarlak hatlı <b>Nunito</b> yazı tipi kullanılmıştır. Font dosyaları uygulamaya
+gömülüdür; böylece uygulama çevrimdışı da aynı görünür ve testler internete bağlı değildir. Her oyuna, menüde
+kolayca ayırt edilebilmesi için kendine özgü bir renk verilmiştir:</p>
+<table>
+  <thead><tr><th style="width:22%">Oyun</th><th style="width:26%">Renk paleti</th><th>Gerekçe</th></tr></thead>
+  <tbody>
+    <tr><td>2048</td><td>Sarı / turuncu tonlar</td><td>Klasik 2048 görünümüyle tanıdıklık; taş değeri büyüdükçe koyulaşan palet</td></tr>
+    <tr><td>Hızlı Matematik</td><td>Kırmızı</td><td>Süre baskısı ve enerji hissi</td></tr>
+    <tr><td>İngilizce Kelime</td><td>Mavi</td><td>Akademik, sakin bir öğrenme ortamı</td></tr>
+    <tr><td>Kuş Oyunu</td><td>Yeşil</td><td>Doğa teması; gündüz/gece gökyüzü</td></tr>
+    <tr><td>Uzaylı Avı</td><td>Mor</td><td>Uzay teması</td></tr>
+  </tbody>
+</table>
+<p>Geri bildirimler her oyunda aynı dili konuşur: doğru cevap yeşil ve yukarı süzülen "+puan" yazısı,
+yanlış cevap kırmızı ve hafif sarsıntı, combo rozeti, rekor kırılınca kupa ve konfeti. Koyu temada renkler
+yalnızca karartılmamış, kontrast korunacak şekilde ayrı ayrı seçilmiştir.</p>
+
+<h3 id="illustrasyon">4.3 Elle Çizim Tarzı İllüstrasyonlar</h3>
+<p>İlk sürümde oyun görselleri kodla (vektör, <code>CustomPainter</code>) çizilmişti. Cihazda denendiğinde bu görsellerin
+kusursuz kenarları ve düz gradyanlarıyla jenerik durduğu görüldü; bunun yerine kâğıt dokulu, renkli kalem ve suluboya
+görünümlü <b>çocuk kitabı tarzı</b> illüstrasyonlara geçildi. Görseller hazır bir stok kaynaktan alınmamış,
+ekibin bilgisayarında yerel olarak çalışan Stable Diffusion ile üretilmiştir (Automatic1111 arayüzü,
+DreamShaper XL Lightning modeli, StoryBook LoRA'sı).</p>
+<table>
+  <thead><tr><th style="width:26%">Kullanıldığı yer</th><th class="num" style="width:9%">Adet</th><th>Yöntem</th></tr></thead>
+  <tbody>
+    <tr><td>Ana menü oyun kartları</td><td class="num">5</td><td>Oyun başına sabit tohumla sahne üretimi</td></tr>
+    <tr><td>Kuş Oyunu</td><td class="num">10</td><td>Gündüz/gece gökyüzü, 3 ifadeli kuş, 5 nesne; nesnelerin zemini otomatik silinir</td></tr>
+    <tr><td>Uzaylı Avı</td><td class="num">4</td><td>Uzay arka planı ve üç uzaylı türü</td></tr>
+    <tr><td>Matematik / 2048 maskotları</td><td class="num">6</td><td>Baykuş ve civciv; mutlu/üzgün ifadeler elle çizilen taslaktan türetildi</td></tr>
+    <tr><td>İngilizce Kelime resimleri</td><td class="num">125</td><td>Her kelime için 3–4 aday üretilip elle seçildi</td></tr>
+  </tbody>
+</table>
+<figure class="single"><img src="img/kelime_ornekleri.png" alt="Kelime resimleri">
+<figcaption>Şekil 4.1 — İngilizce Kelime oyunundaki resimlerden örnekler (hayvanlar, fiiller, nesneler, yiyecekler, renkler).</figcaption></figure>
+<p>Kalite için her aday tek tek incelenmiş; bozuk nesne, anlamsız yazı ya da marka logosu içeren görseller elenmiştir
+(bkz. §9). Renkler kategorisinde model tonları güvenilir tutturamadığı için tek bir boya lekesi çizdirilmiş ve bir betikle
+25 renge birebir boyanmıştır. Tüm görsellerin prompt ve tohum değerleri <code>tool/illustrations/</code> altında kayıtlıdır;
+görseller aynı ayarlarla yeniden üretilebilir. Toplam boyut WebP biçiminde yaklaşık 3,8 MB'tır.</p>
+
+<h3 id="figma">4.4 Figma Tasarımları</h3>
+<p>Arayüz, Figma'da <b>"PlaySmart — UI"</b> dosyasında tasarlanmıştır; bağlantıya sahip herkes dosyayı görüntüleyebilir:</p>
+<p style="text-align:left"><code>https://www.figma.com/design/CeYWQUeJKZykJu2tSG5fIv/PlaySmart-UI</code></p>
+<p>Renk ve yazı stilleri <code>lib/theme/</code> içindeki değerlerden Tokens Studio ile alındığı için tasarım ve kod aynı
+kaynağı kullanır. Dosyada 20 ekran bulunur: ana menü (açık, koyu, hiç oynanmamış, kart basılı), beş oyunun
+"Nasıl oynanır?" detay paneli, ayarlar (açık, koyu, sıfırlama onayı, sıfırlandı), duraklatma (açık, koyu, arka plana
+alınınca) ve oyun sonu (rekor açık/koyu, normal bitiş). Ana menü, detay ve ayarlar ekranlarını Rozerin; kart
+görsellerini, duraklatma ve oyun sonu ekranlarını Alperen hazırlamıştır. Ekranlar arasında prototip bağlantıları
+vardır (ör. "Ana Menüye Dön" → ana menü). Tüm ekranların 2x dışa aktarımı <code>docs/figma/</code> klasöründedir.</p>
+<div class="shots">
+  <figure><img src="../figma/ana_menu.png" alt=""><figcaption>Ana menü</figcaption></figure>
+  <figure><img src="../figma/ana_menu_koyu.png" alt=""><figcaption>Ana menü — koyu</figcaption></figure>
+  <figure><img src="../figma/detay_matematik.png" alt=""><figcaption>Detay paneli</figcaption></figure>
+  <figure><img src="../figma/ayarlar_koyu.png" alt=""><figcaption>Ayarlar — koyu</figcaption></figure>
+  <figure><img src="../figma/duraklatma.png" alt=""><figcaption>Duraklatma</figcaption></figure>
+  <figure><img src="../figma/duraklatma_koyu.png" alt=""><figcaption>Duraklatma — koyu</figcaption></figure>
+  <figure><img src="../figma/oyun_sonu_rekor.png" alt=""><figcaption>Oyun sonu — rekor</figcaption></figure>
+  <figure><img src="../figma/oyun_sonu_normal.png" alt=""><figcaption>Oyun sonu — normal</figcaption></figure>
+</div>
+</section>
+
+<!-- ======================= 5. OYUNLAR ======================= -->
+<section class="chapter" id="oyunlar">
+<h2>5. Oyunlar</h2>
+<p>Bu bölümde her oyunun nasıl oynandığı ve teknik olarak nasıl gerçekleştirildiği anlatılmaktadır. Her oyunun
+kuralları <code>lib/logic/</code> altında, widget içermeyen bir <code>ChangeNotifier</code> sınıfındadır; ekran yalnızca bu sınıfı
+çizer ve kullanıcı girdisini ona iletir.</p>
+
+<h3 id="o2048">5.1 2048</h3>
+<p>4x4 bir tablo üzerinde oynanır. Kullanıcı ekranı yukarı, aşağı, sola veya sağa kaydırarak tüm taşları o yöne iter;
+aynı değerdeki iki taş çarpıştığında tek bir taşta birleşir ve değeri iki katına çıkar.</p>
+<ul>
+  <li>Kaydırma <code>GestureDetector</code> ile algılanır; klavyede ok tuşları da çalışır.</li>
+  <li>Her geçerli hamleden sonra boş bir hücreye %90 olasılıkla 2, %10 olasılıkla 4 eklenir.</li>
+  <li>Bir taş aynı hamlede <b>yalnızca bir kez</b> birleşebilir (ör. <code>[2,2,2,2]</code> sola → <code>[4,4,0,0]</code>).</li>
+  <li>Skor: her birleşmede oluşan taşın değeri kadar puan eklenir.</li>
+  <li><code>isGameOver()</code>, boş hücre ve birleşebilecek komşu taş kalmadığında oyunu bitirir; 2048'e ulaşınca bildirim gösterilir ve oyun sürdürülebilir.</li>
+  <li>Her taşın ömrü boyunca sabit bir kimliği vardır; arayüz taşı eski konumundan yenisine kaydırarak, yeni taşı büyüterek, birleşeni "nabız" atarak canlandırır. Son hamle geri alınabilir.</li>
+  <li>Tahtanın altındaki civciv maskot, 64 ve üzeri bir taş oluşunca sevinir, hamle kalmayınca üzülür.</li>
+</ul>
+
+<h3 id="omat">5.2 Hızlı Matematik</h3>
+<p>Ekranda rastgele üretilmiş bir işlem ve dört şık gösterilir; kullanıcı doğru cevabı 10 saniye içinde seçmelidir.</p>
+<table>
+  <thead><tr><th style="width:14%">Seviye</th><th>İşlemler</th><th style="width:22%">Toplama/çıkarma sayıları</th><th style="width:20%">Çarpma/bölme</th><th class="num" style="width:12%">Taban puan</th></tr></thead>
+  <tbody>
+    <tr><td>Kolay</td><td>+, −, ×</td><td>1–10</td><td>2–5</td><td class="num">5</td></tr>
+    <tr><td>Orta</td><td>+, −, ×</td><td>10–50</td><td>2–10</td><td class="num">10</td></tr>
+    <tr><td>Zor</td><td>+, −, ×, ÷</td><td>20–99</td><td>3–12</td><td class="num">15</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>Şıklardan biri doğru, diğer üçü doğru cevaba yakın, negatif olmayan çeldiricilerdir. Çıkarma sonucu negatif olmaz, bölme her zaman tam bölünür.</li>
+  <li>Doğru cevap <code>(taban puan + kalan saniye) × combo çarpanı</code> puan getirir; örneğin orta seviyede 7 saniye kala x2 combo ile verilen cevap <code>(10 + 7) × 2 = 34</code> puandır. Hızlı olmak ödüllendirilir.</li>
+  <li>3 can vardır; yanlış cevap veya sürenin dolması bir can götürür ve combo'yu sıfırlar. Soru sayısı sınırsızdır, can bitince oyun biter.</li>
+  <li>Süre halkası Ticker ile ekran yenilemesine bağlı akar; kalan süreyi mantık tutar.</li>
+  <li>Soru kartındaki gözlüklü baykuş maskot beklerken "Düşün bakalım…", doğruda "Harika!" / "Süpersin! x2", yanlışta doğru cevabı söyler.</li>
+</ul>
+
+<h3 id="okel">5.3 İngilizce Kelime</h3>
+<p>Her turda bir Türkçe kelime, onu anlatan bir resim ve dört İngilizce şık gösterilir; kullanıcı doğru karşılığı seçer.</p>
+<ul>
+  <li>125 kelime çifti <code>data/words.dart</code> dosyasında tutulur: hayvanlar, renkler, fiiller, nesneler ve yiyecekler (her kategoride 25). Türkçe ve İngilizce kelimelerin benzersizliği testle doğrulanır.</li>
+  <li>Detay sayfasından tek bir kategori ya da karışık mod seçilebilir. Yanlış şıklar mümkünse aynı kategoriden seçilir; böylece tahmin zorlaşır.</li>
+  <li>Oyun 10 sorudan oluşur; bir kelime aynı oyunda iki kez sorulmaz. Her soru için 12 saniye vardır.</li>
+  <li>Doğru cevapta yeşil, yanlışta kırmızı renk animasyonu ve doğru şıkkın vurgulanması gösterilir.</li>
+  <li>Combo sistemi Hızlı Matematik'teki ortak <code>ComboCounter</code> ile aynı kuralla çalışır.</li>
+  <li>Oyun sonunda yanlış yapılan kelimeler resimleriyle birlikte "Tekrar et" listesinde gösterilir.</li>
+</ul>
+
+<h3 id="okus">5.4 Kuş Oyunu</h3>
+<p>Ekranın altındaki kuş sola ve sağa sürüklenerek yukarıdan düşen yiyecekler yakalanır. Doğru yiyecekler puan kazandırır,
+yanlış olanlar can götürür.</p>
+<ul>
+  <li>Oyun döngüsü Timer yerine <code>SingleTickerProviderStateMixin</code> ile ekran yenilemesine bağlı (vsync) çalışır; her karede <code>BirdLogic.update(dt)</code> çağrılır.</li>
+  <li>Doğru yiyecekler: solucan (10), tohum (5), meyve (15). Yanlış nesneler: taş ve çöp (−1 can). Yere düşen nesneler cezasızdır.</li>
+  <li>Çarpışma, kuşun ve nesnenin kutuları arasında <code>Rect.overlaps</code> ile bulunur.</li>
+  <li>Doğru yiyecekte kuş mutlu, yanlışta üzgün ifadeye geçer; yanlışta ekran kenarı kırmızı parlar ve hafif sarsılır.</li>
+  <li>Oyun ilerledikçe nesneler daha hızlı düşer ve daha sık belirir. Tüm konumlar 0..1 oranlıdır; kuş ekran dışına çıkamaz.</li>
+  <li>Sahne tek bir <code>CustomPaint</code> katmanıdır; görseller bir kez <code>ui.Image</code> olarak çözülüp her karede tuvale basılır. Koyu temada gece gökyüzü kullanılır.</li>
+</ul>
+
+<h3 id="ouz">5.5 Uzaylı Avı</h3>
+<p>Uzaylılar ekranda rastgele konumlarda kısa süreliğine belirir; kullanıcı kaybolmadan önce dokunarak onları vurmalıdır.</p>
+<ul>
+  <li>Konum, oyun alanına oranlı güvenli sınırlar içinde <code>Random</code> ile belirlenir; mümkünse diğer uzaylılarla üst üste binmeyen bir yer seçilir.</li>
+  <li>Normal uzaylı 10, nadir (%8) altın uzaylı 30 puandır; altın uzaylı daha kısa süre kalır.</li>
+  <li>Vurulan uzaylıda patlama ve "+10" animasyonu oynatılır (<code>Stack</code> + <code>AnimatedOpacity</code>/<code>TweenAnimationBuilder</code>).</li>
+  <li>Kaçırılan her uzaylı sayacı artırır; 3 uzaylı kaçırılınca oyun biter. Boşluğa dokunmak cezasızdır.</li>
+  <li>Süre ilerledikçe uzaylılar daha kısa kalır (1,8 sn → 0,7 sn), daha sık ve aynı anda daha çok (en fazla 4) belirir.</li>
+  <li>Her vuruşun tepki süresi ölçülür; ortalama tepki süresi oyun sonunda gösterilir.</li>
+</ul>
+
+<h3 id="ortak">5.6 Tüm Oyunlarda Ortak Özellikler</h3>
+<table>
+  <thead><tr><th style="width:24%">Özellik</th><th>Gerçekleştirme</th></tr></thead>
+  <tbody>
+    <tr><td>Geri sayım</td><td><code>CountdownOverlay</code>: bulanık zemin üzerinde 3-2-1; uygulama arka plana alınırsa durur, dönüşte baştan sayar.</td></tr>
+    <tr><td>Duraklat / Devam</td><td>Oyun ekranındaki düğme ve Android geri tuşu duraklatma penceresini açar: Devam Et, Yeniden Başlat, Ana Menü.</td></tr>
+    <tr><td>Otomatik duraklatma</td><td><code>AutoPauseMixin</code> (<code>WidgetsBindingObserver</code>) uygulama arka plana geçince oyunu duraklatır.</td></tr>
+    <tr><td>Oyun sonu ekranı</td><td>Sayarak artan skor, eski rekor, rekor kırıldıysa kupa ve konfeti, oyuna özel istatistik kartları, "Tekrar Oyna".</td></tr>
+    <tr><td>Kalıcı skor</td><td>En yüksek skor, son skor, oynanma sayısı ve son 20 oyunun geçmişi.</td></tr>
+    <tr><td>Kaynak temizliği</td><td>Tüm Ticker, Timer ve AnimationController nesneleri <code>dispose()</code> içinde bırakılır.</td></tr>
+    <tr><td>Titreşim</td><td>Önemli anlarda <code>HapticFeedback.lightImpact()</code>; ayarlardan kapatılabilir.</td></tr>
+    <tr><td>Ekran uyumu</td><td>Tüm ölçüler ekrana oranlı; telefon ve tablet boyutunda test edilmiştir.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ======================= 6. TEKNOLOJİLER ======================= -->
+<section class="chapter" id="teknoloji">
+<h2>6. Kullanılan Teknolojiler</h2>
+<table>
+  <thead><tr><th style="width:28%">Teknoloji / paket</th><th>Kullanım amacı ve gerekçe</th></tr></thead>
+  <tbody>
+    <tr><td>Dart 3.14 / Flutter 3.50.1</td><td>Tek kod tabanıyla Android (ve gerekirse iOS) uygulaması; hot reload ile hızlı geliştirme. İki ekip üyesi aynı sürümü kullanır, <code>pubspec.yaml</code> bunu zorunlu kılar.</td></tr>
+    <tr><td>material_ui</td><td>Flutter 3.50'de <code>flutter/material.dart</code> kullanımdan kaldırıldığı için Material bileşenleri bu paketten alınır.</td></tr>
+    <tr><td>provider</td><td>Flutter ekibinin önerdiği, öğrenmesi kolay ve <code>ChangeNotifier</code> ile doğal uyumlu durum yönetimi.</td></tr>
+    <tr><td>shared_preferences</td><td>Skor ve ayarlar gibi küçük anahtar-değer verilerini cihazda kalıcı saklamak için hafif ve yeterli bir çözüm.</td></tr>
+    <tr><td>google_fonts</td><td>Nunito yazı tipi; font dosyaları gömülü, çalışma anında internetten indirme kapalı.</td></tr>
+    <tr><td>confetti</td><td>Rekor kırıldığında oyun sonu ekranındaki konfeti animasyonu.</td></tr>
+    <tr><td>flutter_launcher_icons</td><td>Uygulama ikonunun tüm ekran yoğunlukları ve uyarlanabilir (adaptive) ikon için otomatik üretilmesi.</td></tr>
+    <tr><td>flutter_test, integration_test</td><td>Birim ve widget testleri; cihazda çalışan uçtan uca akış testleri.</td></tr>
+    <tr><td>Figma</td><td>Kodlamadan önce ekranların arayüz tasarımı.</td></tr>
+    <tr><td>Git / GitHub, GitHub CLI</td><td>Sürüm kontrolü, dal + Pull Request tabanlı iki kişilik ekip çalışması.</td></tr>
+    <tr><td>GitHub Actions</td><td>Her PR'da ve <code>main</code>'e her gönderimde biçim, analiz, test + kapsam ve APK derlemesinin otomatik çalışması.</td></tr>
+    <tr><td>Stable Diffusion (Automatic1111), rembg</td><td>Elle çizim tarzı illüstrasyonların yerelde üretilmesi ve nesne görsellerinin zemininin silinmesi (yalnızca geliştirme aracı; uygulamaya dahil değildir).</td></tr>
+    <tr><td>VS Code, Android Studio</td><td>Flutter/Dart eklentileriyle geliştirme ortamı; Android SDK yönetimi.</td></tr>
+    <tr><td>Claude Code</td><td>Yapay zekâ destekli kodlama asistanı; kod incelemesi, test yazımı ve belgelendirmede yardımcı olarak kullanıldı. Üretilen her değişiklik ekip tarafından incelenip CI'dan geçirildikten sonra birleştirildi.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ======================= 7. TEST ======================= -->
+<section class="chapter" id="test">
+<h2>7. Test Sonuçları</h2>
+<p>Oyun mantığı arayüzden ayrıldığı için doğrudan birim testleriyle doğrulanabilmektedir. Ekranlar ve ortak bileşenler
+ise widget testleriyle, sahte bir skor deposu ve gerçek telefon boyutunda (390x844) açılarak sınanmıştır.</p>
+<div class="stats">
+  <div><b>371</b><span>test (birim + widget)</span></div>
+  <div><b>0</b><span>başarısız test</span></div>
+  <div><b>%99,4</b><span>satır kapsaması</span></div>
+  <div><b>%100</b><span>oyun mantığı kapsaması</span></div>
+  <div><b>5</b><span>uçtan uca akış testi</span></div>
+</div>
+
+<h3>Test dağılımı</h3>
+<table>
+  <thead><tr><th style="width:30%">Grup</th><th class="num" style="width:10%">Test</th><th>Neyi doğrular</th></tr></thead>
+  <tbody>
+    <tr><td>Oyun mantığı (<code>test/logic</code>)</td><td class="num">144</td><td>2048 (31): birleşme kuralları, bir taşın tek hamlede tek kez birleşmesi, yeni taş, <code>isGameOver()</code>, geri alma · Matematik (40): soru üretimi, seviyeler, tam bölme, negatif sonuç olmaması, can, süre, puan formülü · Kelime (31): benzersiz şıklar, aynı kategoriden çeldirici, tekrar etmeyen sorular, yakın anlamlı renklerin (red/scarlet) aynı soruda çıkmaması · Kuş (20) · Uzaylı (17) · Combo (5)</td></tr>
+    <tr><td>Ekranlar (<code>test/screens</code>)</td><td class="num">108</td><td>Oyun akışları, geri sayım, duraklatma, arka plana alma, skor kaydı, oyun sonu, geri tuşu, maskot tepkileri</td></tr>
+    <tr><td>Ortak bileşenler (<code>test/widgets</code>)</td><td class="num">64</td><td>Oyun kartı, detay sayfası, geri sayım, duraklatma, oyun sonu, 2048 tahtası, maskot, görsellerin varlığı</td></tr>
+    <tr><td>Skor deposu (<code>test/repository</code>)</td><td class="num">25</td><td>Kaydet/oku, rekor güncelleme, kalıcılık, geçmiş, oyunların bağımsızlığı, sıfırlama, 8 bozuk veri senaryosu</td></tr>
+    <tr><td>Denetleyiciler, model, tema, çekirdek</td><td class="num">30</td><td>Tema ve titreşim tercihleri, rekor bildirimi, bilinmeyen oyun kimliği, yazı boyutları, oranlı ölçüler, sayı biçimi</td></tr>
+    <tr><td><b>Toplam</b></td><td class="num"><b>371</b></td><td></td></tr>
+  </tbody>
+</table>
+
+<h3>Kod kapsaması</h3>
+<p><code>flutter test --coverage</code> çıktısına göre test sırasında yüklenen 37 kaynak dosyada 4.102 satırın 4.076'sı
+çalıştırılmıştır (<b>%99,4</b>). Kapsama raporunda yer almayan yedi dosya (<code>main.dart</code>, kelime listesi, renk sabitleri,
+soyut depo arayüzü gibi) çalıştırılabilir satır içermeyen tanım dosyalarıdır.</p>
+<table class="keep">
+  <thead><tr><th>Klasör</th><th class="num">Satır</th><th class="num">Çalışan</th><th class="num">Kapsama</th></tr></thead>
+  <tbody>
+    <tr><td>logic/</td><td class="num">561</td><td class="num">561</td><td class="num">%100</td></tr>
+    <tr><td>repository/, controllers/, theme/, app.dart</td><td class="num">165</td><td class="num">165</td><td class="num">%100</td></tr>
+    <tr><td>widgets/</td><td class="num">1.176</td><td class="num">1.171</td><td class="num">%99,6</td></tr>
+    <tr><td>screens/</td><td class="num">2.112</td><td class="num">2.101</td><td class="num">%99,5</td></tr>
+    <tr><td>core/</td><td class="num">32</td><td class="num">30</td><td class="num">%93,8</td></tr>
+    <tr><td>models/</td><td class="num">56</td><td class="num">48</td><td class="num">%85,7</td></tr>
+    <tr><td><b>Toplam</b></td><td class="num"><b>4.102</b></td><td class="num"><b>4.076</b></td><td class="num"><b>%99,4</b></td></tr>
+  </tbody>
+</table>
+
+<h3>Test çıktısı</h3>
+<pre>$ flutter test
+00:00 +0: loading test/logic/game_2048_logic_test.dart
+...
+00:09 +352: test/widgets/game_detail_sheet_test.dart: Hızlı Matematik: seçilen zorluk oyuna aktarılır
+00:09 +353: test/widgets/game_detail_sheet_test.dart: Hızlı Matematik: zorluk seçilmezse Orta ile açılır
+00:09 +371: All tests passed!
+
+$ flutter analyze
+No issues found!</pre>
+
+<h3>Uçtan uca (entegrasyon) testleri</h3>
+<p><code>integration_test/app_flow_test.dart</code> uygulamayı gerçek cihazda açıp beş akışı dener: menüden 2048'i açıp kaydırma ve
+menüye dönme; İngilizce Kelime'yi kategori seçerek oynama; Hızlı Matematik'i zorluk seçerek oynayıp skorun kalıcı kaydını
+doğrulama; Kuş Oyunu'nda kuşu sürükleme ve geri tuşuyla duraklatma; Uzaylı Avı'nda vuruş ve üç kaçırmada oyunun bitmesi.</p>
+
+<h3>Sürekli entegrasyon</h3>
+<p>Her PR'da ve <code>main</code>'e her gönderimde GitHub Actions şu adımları çalıştırır; bir adım başarısızsa PR birleştirilemez:</p>
+<pre>1. dart format --set-exit-if-changed .          biçim
+2. flutter analyze --fatal-infos --fatal-warnings  sıfır uyarı
+3. flutter test --coverage                        371 test + kapsam raporu (artifact)
+4. flutter build apk --release                    APK (artifact) — ~6 dk</pre>
+<p>CI'ın ürettiği APK, PR birleştirilmeden önce telefona kurularak elle de denenmiştir; örneğin Uzaylı Avı'ndaki patlama
+efektlerinin birikmesi hatası (§9) bu yolla bulunmuştur.</p>
+</section>
+
+<!-- ======================= 8. EKRAN GÖRÜNTÜLERİ ======================= -->
+<section class="chapter" id="ekran">
+<h2>8. Ekran Görüntüleri</h2>
+<p>Görüntüler <code>tool/screenshots/generate_screenshots_test.dart</code> ile uygulamanın kendisinden, 390x844 telefon boyutunda
+otomatik üretilmiştir; böylece arayüz değiştikçe tek komutla güncellenebilir.</p>
+<div class="shots">
+  <figure><img src="../screenshots/home_light.png" alt=""><figcaption>Ana menü</figcaption></figure>
+  <figure><img src="../screenshots/detail_light.png" alt=""><figcaption>Oyun detayı (zorluk seçimi)</figcaption></figure>
+  <figure><img src="../screenshots/home_dark.png" alt=""><figcaption>Ana menü — koyu tema</figcaption></figure>
+  <figure><img src="../screenshots/countdown_light.png" alt=""><figcaption>3-2-1 geri sayım</figcaption></figure>
+  <figure><img src="../screenshots/game_2048_light.png" alt=""><figcaption>2048</figcaption></figure>
+  <figure><img src="../screenshots/math_light.png" alt=""><figcaption>Hızlı Matematik</figcaption></figure>
+  <figure><img src="../screenshots/english_light.png" alt=""><figcaption>İngilizce Kelime</figcaption></figure>
+  <figure><img src="../screenshots/bird_light.png" alt=""><figcaption>Kuş Oyunu</figcaption></figure>
+</div>
+<div class="shots">
+  <figure><img src="../screenshots/alien_light.png" alt=""><figcaption>Uzaylı Avı</figcaption></figure>
+  <figure><img src="../screenshots/pause_light.png" alt=""><figcaption>Duraklatma penceresi</figcaption></figure>
+  <figure><img src="img/gameover_cihaz.png" alt=""><figcaption>Oyun sonu — telefonda</figcaption></figure>
+  <figure><img src="../screenshots/bird_dark.png" alt=""><figcaption>Kuş Oyunu — koyu tema</figcaption></figure>
+  <figure><img src="../screenshots/math_dark.png" alt=""><figcaption>Hızlı Matematik — koyu</figcaption></figure>
+  <figure><img src="../screenshots/english_dark.png" alt=""><figcaption>İngilizce Kelime — koyu</figcaption></figure>
+  <figure><img src="../screenshots/game_2048_dark.png" alt=""><figcaption>2048 — koyu tema</figcaption></figure>
+  <figure><img src="../screenshots/alien_dark.png" alt=""><figcaption>Uzaylı Avı — koyu tema</figcaption></figure>
+</div>
+<p class="small">Not: Oyun sonu görüntüsü gerçek telefondan alınmıştır; diğer görüntüler <code>tool/screenshots/</code> altındaki üreticiyle test ortamında koddan üretilmiştir.</p>
+</section>
+
+<!-- ======================= 9. ZORLUKLAR ======================= -->
+<section class="chapter" id="zorluk">
+<h2>9. Karşılaşılan Zorluklar</h2>
+
+<div class="problem">
+<h4>9.1 Kuş Oyunu'nda akıcı oyun döngüsü</h4>
+<p><span class="k">Sorun:</span> <code>Timer.periodic</code> ile kurulan döngü ekran yenilemesiyle eş zamanlı değildir; kareler atlanır, düşük
+performanslı cihazda nesneler takılır.</p>
+<p><span class="k">Çözüm:</span> Döngü <code>Ticker</code> ile kuruldu; mantık her karede geçen gerçek süreyi (<code>dt</code>) alır ve hızlar saniye
+başına tanımlanır. Uygulama uzun süre arka planda kalıp dönünce oluşan dev zaman sıçramasında nesnelerin "ışınlanmaması" için
+tek karede en fazla 0,1 sn işlenir. Sahne tek bir <code>CustomPaint</code> katmanında, mantığı doğrudan dinleyerek çizildiği için
+her karede widget ağacı yeniden kurulmaz.</p>
+</div>
+
+<div class="problem">
+<h4>9.2 2048'de bir taşın tek hamlede yalnızca bir kez birleşmesi</h4>
+<p><span class="k">Sorun:</span> Saf bir birleştirme döngüsü <code>[2,2,4,0]</code> satırını sola kaydırınca önce 4, sonra 8 üretir; kurala göre
+sonuç <code>[4,4,0,0]</code> olmalıdır. Ayrıca taşların animasyonla kayabilmesi için hangi taşın nereye gittiği bilinmelidir.</p>
+<p><span class="k">Çözüm:</span> Her satır, birleşmiş taşı işaretleyerek tek geçişte işlendi; her taşa ömrü boyunca sabit bir kimlik verildi.
+Kenar durumları (<code>[2,2,2,2]</code>, <code>[4,4,8,8]</code>, dört yön) için ayrı birim testleri yazıldı.</p>
+</div>
+
+<div class="problem">
+<h4>9.3 Arka plana geçişte zamanlayıcıların doğru durması</h4>
+<p><span class="k">Sorun:</span> Geri sayım sırasında gelen bir arama ya da açılan bildirim paneli uygulamayı önce <code>inactive</code> duruma alır.
+Kareler çizilmeye devam ettiği için geri sayım bitiyor, oyun duraklatma penceresi olmadan başlıyordu; Kuş ve Uzaylı'da bu,
+kullanıcı yokken can kaybı demekti.</p>
+<p><span class="k">Çözüm:</span> Geri sayım bileşeni kendi yaşam döngüsünü dinleyecek şekilde değiştirildi: ön plandan çıkınca durup başa sarıyor,
+dönüşte 3'ten yeniden sayıyor. Tüm oyun ekranları tek değişiklikle düzeldi; regresyon testi eklendi (PR #23).</p>
+</div>
+
+<div class="problem">
+<h4>9.4 Uzaylı Avı'nda biriken patlama efektleri</h4>
+<p><span class="k">Sorun:</span> Telefonda hızlı ve art arda vurulunca önceki patlamalar yeniden oynuyor, efektler birikip oyun alanını kapatıyordu.</p>
+<p><span class="k">Neden ve çözüm:</span> <code>key</code>, <code>Stack</code>'in doğrudan çocuğu olan <code>Positioned</code>'a değil içteki widget'a verilmişti.
+<code>Stack</code> çocukları sırayla eşleştirdiği için bir öğe silinince sonrakiler kayıyor ve animasyonları baştan başlıyordu. Anahtar
+<code>Positioned</code>'a taşındı; düzeltme olmadan kırılan bir regresyon testi yazıldı (PR #25).</p>
+</div>
+
+<div class="problem">
+<h4>9.5 Tema yazı boyutlarının 14 px'e düşmesi</h4>
+<p><span class="k">Sorun:</span> AppBar başlığı ve buton yazıları tasarımdaki 22/16 px yerine 14 px görünüyordu.</p>
+<p><span class="k">Neden ve çözüm:</span> <code>ThemeData.textTheme</code> yazı boyutu içermez, boyutlar <code>Theme.of</code> sırasında eklenir; temada açıkça
+verilen stiller bu yüzden boyutsuz kalıyordu. Material 3 ölçüleri temaya açıkça birleştirildi ve boyutlar için test yazıldı (PR #9).</p>
+</div>
+
+<div class="problem">
+<h4>9.6 Geliştirme ortamı sorunları</h4>
+<p><span class="k">Sorun:</span> Windows'ta proje yolunda Türkçe karakter (ör. <code>Masaüstü</code>) olduğunda <code>flutter analyze</code> çöküyordu; OneDrive
+klasörü dosya kilitlemesine yol açıyordu. Flutter 3.50 ile <code>flutter/material.dart</code> kullanımdan kaldırılmıştı.</p>
+<p><span class="k">Çözüm:</span> Proje ASCII karakterli bir yola taşındı ve kural <code>CLAUDE.md</code>'ye yazıldı. Material bileşenleri <code>material_ui</code>
+paketinden alındı; ekipte tek bir Flutter sürümü (3.50.1) zorunlu kılındı ve CI aynı sürümle çalıştırıldı.</p>
+</div>
+
+<div class="problem">
+<h4>9.7 Yapay zekâ ile görsel üretiminde kalite kontrolü</h4>
+<p><span class="k">Sorun:</span> Stable Diffusion ile üretilen görsellerin bir kısmı, "yapay zekâ ürünü" olduklarını belli eden hatalar içeriyordu:
+iki ayrı parçadan oluşan makas, saat kadranında "111" gibi bozuk rakamlar, tişört ve karatahtada anlamsız yazılar, Superman
+logolu bir çocuk (telif sorunu), sırtında kanat çıkmış bir çocuk. Model ayrıca bej, haki, fildişi gibi renk tonlarını tutturamıyordu.</p>
+<figure class="single"><img src="img/elenen_adaylar.png" alt="Elenen adaylar" style="width:82%;border:none;margin:0 auto;display:block">
+<figcaption>Şekil 9.1 — Elenen adaylardan örnekler (solda) ve yerlerine seçilen görseller (sağda).</figcaption></figure>
+<p><span class="k">Çözüm:</span> Her kelime için 3–4 aday üretildi ve tümü pafta hâlinde tek tek incelendi; hatalı adaylar elenip gerekirse farklı
+tarifle yeniden üretildi. Makas gibi modelin çizemediği nesneler elle çizilmiş kaba bir taslaktan (img2img) türetildi. Renkler için
+tek bir boya lekesi çizdirilip betikle birebir renge boyandı. Maskotların mutlu/üzgün ifadeleri de elle çizilen göz, ağız ve gözyaşı
+taslağından üretildi. Bir görsel eksik ya da fazla kalırsa testler başarısız olur.</p>
+</div>
+
+<div class="problem">
+<h4>9.8 İki kişilik ekipte paralel çalışma</h4>
+<p><span class="k">Sorun:</span> Aynı anda açık olan PR'lar ortak dosyalarda (<code>game_routes.dart</code>, <code>GOREV_DAGILIMI.md</code>) komşu satırlara
+dokunuyor, birleştirmede çakışma çıkıyordu; bir kez de üst üste kurulu (stacked) bir PR, alt dalı silinince GitHub tarafından kapatıldı.</p>
+<p><span class="k">Çözüm:</span> Her oyun kendi satırını değiştirecek şekilde ortak dosyalar önceden hazırlandı, ortak dosya değişiklikleri küçük ayrı
+PR'larla yapıldı, birleştirme tek kişiye (Alperen) verildi ve PR'lar sırayla, her biri güncel <code>main</code> üzerinde CI'dan geçirilerek
+birleştirildi.</p>
+</div>
+</section>
+
+<!-- ======================= 10. SONUÇ ======================= -->
+<section class="chapter" id="sonuc">
+<h2>10. Sonuç ve Değerlendirme</h2>
+<p>Proje, ön raporda belirlenen hedeflerin tamamına ulaşmıştır: beş oyun oynanabilir durumdadır, on fonksiyonel ve yedi
+fonksiyonel olmayan gereksinimin hepsi karşılanmış ve testlerle doğrulanmıştır. Uygulama Android telefonda sorunsuz
+çalışmaktadır.</p>
+
+<h3>Güçlü yanlar</h3>
+<ul>
+  <li><b>Temiz mimari:</b> Oyun kuralları arayüzden tamamen ayrı; aynı mantık sınıfları hem ekranda hem testte kullanılıyor.</li>
+  <li><b>Test güvencesi:</b> 371 otomatik test, %99,4 satır kapsaması (mantıkta %100) ve cihazda çalışan beş uçtan uca akış.</li>
+  <li><b>Profesyonel iş akışı:</b> 36 incelenmiş PR, her değişiklikte otomatik biçim/analiz/test/APK, sıfır lint uyarısı ve belgelenmiş kod.</li>
+  <li><b>Özgün görsel kimlik:</b> 150'ye yakın elle çizim tarzı illüstrasyon, maskotlar ve tutarlı açık/koyu tema.</li>
+  <li><b>Kullanıcı deneyimi:</b> Kesintiye dayanıklı oyun akışı (arka plan, geri tuşu), anlamlı geri bildirimler, öğretici kelime resimleri.</li>
+</ul>
+
+<h3>Zayıf yanlar ve sınırlılıklar</h3>
+<ul>
+  <li>Uygulama yalnızca Android'de denenmiştir; iOS derlemesi yapılmamıştır.</li>
+  <li>Skorlar yalnızca cihazda tutulur; cihaz değişince ya da uygulama silinince kaybolur, arkadaşlarla karşılaştırma yoktur.</li>
+  <li>Arayüz yalnızca Türkçedir; kelime havuzu 125 kelimeyle sınırlıdır.</li>
+  <li>Ses efekti ve müzik bulunmamaktadır.</li>
+  <li>İllüstrasyonlar uygulama boyutunu yaklaşık 3,8 MB artırmıştır.</li>
+</ul>
+
+<h3>Gelecekte eklenebilecek özellikler</h3>
+<ul>
+  <li>Çoklu dil desteği (İngilizce arayüz) ve kelime havuzunun genişletilmesi, kelimelerin sesli okunması.</li>
+  <li>Kayıtlı oyun geçmişini grafiklerle gösteren istatistik ekranı.</li>
+  <li>Rozet ve günlük görev sistemi; çevrim içi skor tablosu.</li>
+  <li>Ses efektleri ve arka plan müziği (ayarlardan kapatılabilir).</li>
+  <li>Kuş ve Uzaylı oyunlarına seviye/bölüm yapısı.</li>
+</ul>
+<p>Proje süresince ders kapsamındaki konular — widget ağacı, hareket algılama, Ticker ve animasyonlar, durum yönetimi, kalıcı veri,
+yaşam döngüsü ve test — gerçek bir uygulamada birlikte kullanılmış; ekip olarak sürüm kontrolü, kod incelemesi ve sürekli entegrasyon
+pratiği kazanılmıştır.</p>
+</section>
+
+<!-- ======================= 11. KAYNAKLAR ======================= -->
+<section class="chapter" id="kaynak">
+<h2>11. Kaynaklar</h2>
+<ol class="refs">
+  <li>Flutter Documentation. https://docs.flutter.dev</li>
+  <li>Dart Language Documentation. https://dart.dev/guides</li>
+  <li>provider paketi. https://pub.dev/packages/provider</li>
+  <li>shared_preferences paketi. https://pub.dev/packages/shared_preferences</li>
+  <li>google_fonts paketi. https://pub.dev/packages/google_fonts</li>
+  <li>confetti paketi. https://pub.dev/packages/confetti</li>
+  <li>flutter_launcher_icons paketi. https://pub.dev/packages/flutter_launcher_icons</li>
+  <li>material_ui paketi. https://pub.dev/packages/material_ui</li>
+  <li>Flutter Testing Documentation. https://docs.flutter.dev/testing</li>
+  <li>Figma Help Center. https://help.figma.com</li>
+  <li>GitHub Actions Documentation. https://docs.github.com/actions</li>
+  <li>AUTOMATIC1111, Stable Diffusion web UI. https://github.com/AUTOMATIC1111/stable-diffusion-webui</li>
+  <li>Lykon, DreamShaper XL Lightning. https://huggingface.co/Lykon/dreamshaper-xl-lightning</li>
+  <li>artificialguybr, StoryBook Redmond (SDXL LoRA). https://civitai.com/models/132128</li>
+  <li>rembg — arka plan silme aracı. https://github.com/danielgatis/rembg</li>
+  <li>Proje kaynak kodu. https://github.com/rozerincode/PlaySmart</li>
+</ol>
+</section>
+
+</body>
+</html>

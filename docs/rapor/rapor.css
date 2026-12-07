@@ -1,0 +1,211 @@
+/* PlaySmart dönem sonu raporu — baskı (A4) stili.
+   PDF: python tool/report/build_report.py */
+
+@page {
+  size: A4;
+  margin: 2.2cm 2.2cm 2.4cm 2.2cm;
+}
+
+:root {
+  --navy: #1f3864;
+  --navy-soft: #e9eef7;
+  --line: #c9d3e3;
+  --ink: #1d1d1f;
+  --muted: #5b6475;
+  --accent: #c0392b;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+body {
+  margin: 0;
+  font-family: Calibri, Carlito, "Segoe UI", sans-serif;
+  font-size: 11pt;
+  line-height: 1.45;
+  color: var(--ink);
+  text-align: justify;
+  hyphens: manual;
+}
+
+/* ---------- Kapak ---------- */
+.cover {
+  height: 25.1cm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  page-break-after: always;
+}
+.cover .inst { margin-top: 1.6cm; font-weight: 700; line-height: 1.6; }
+.cover .inst .uni { font-size: 15pt; }
+.cover .course { margin-top: 2.6cm; font-weight: 700; font-size: 12.5pt; }
+.cover .kind { color: var(--muted); letter-spacing: .03em; }
+.cover h1 {
+  margin: 1.6cm 0 .2cm;
+  font-size: 40pt;
+  color: var(--navy);
+  border: none;
+}
+.cover .subtitle { font-size: 14pt; color: var(--navy); }
+.cover .people {
+  margin-top: 2.4cm;
+  align-self: stretch;
+  padding-left: 2.6cm;
+  text-align: left;
+  font-size: 10.5pt;
+}
+.cover .people table { width: 11cm; border: none; margin: .1cm 0 .6cm; }
+.cover .people td { border: none; padding: .05cm 0; background: none !important; }
+.cover .people b { display: block; margin-bottom: .1cm; }
+.cover .place { margin-top: auto; font-weight: 700; }
+
+/* ---------- İçindekiler ---------- */
+.toc { page-break-after: always; }
+.toc h2 { margin-top: 0; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { display: flex; align-items: baseline; margin: .14cm 0; }
+.toc li.l1 { font-weight: 700; margin-top: .32cm; }
+.toc li.l2 { padding-left: .8cm; font-size: 10.5pt; }
+.toc a { color: inherit; text-decoration: none; }
+.toc .dots { flex: 1; border-bottom: 1px dotted #9aa3b5; margin: 0 .2cm; transform: translateY(-.1cm); }
+.toc .pg { min-width: .6cm; text-align: right; }
+
+/* ---------- Başlıklar ---------- */
+h2 {
+  font-size: 18pt;
+  color: var(--navy);
+  margin: 0 0 .35cm;
+  padding-bottom: .12cm;
+  border-bottom: 2px solid var(--navy);
+  page-break-after: avoid;
+}
+section.chapter { page-break-before: always; }
+section.chapter.cont { page-break-before: auto; margin-top: .9cm; }
+h3 {
+  font-size: 13pt;
+  color: var(--navy);
+  margin: .5cm 0 .2cm;
+  page-break-after: avoid;
+}
+h4 { font-size: 11pt; margin: .35cm 0 .1cm; page-break-after: avoid; }
+
+p { margin: 0 0 .22cm; orphans: 3; widows: 3; }
+ul, ol { margin: .05cm 0 .25cm; padding-left: .7cm; }
+li { margin: .05cm 0; }
+
+code, pre, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.2pt; }
+code { background: #f1f3f7; padding: 0 .08cm; border-radius: 2px; }
+pre {
+  background: #f6f7fa;
+  border: 1px solid #e1e5ee;
+  border-left: 3px solid var(--navy);
+  padding: .22cm .3cm;
+  margin: .15cm 0 .3cm;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  text-align: left;
+  page-break-inside: avoid;
+}
+
+/* ---------- Tablolar ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: .15cm 0 .35cm;
+  font-size: 10pt;
+  text-align: left;
+  page-break-inside: auto;
+}
+tr { page-break-inside: avoid; }
+th {
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  padding: .12cm .2cm;
+  border: 1px solid var(--navy);
+}
+td { padding: .1cm .2cm; border: 1px solid var(--line); vertical-align: top; }
+tbody tr:nth-child(even) td { background: var(--navy-soft); }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.id { white-space: nowrap; font-weight: 700; color: var(--navy); }
+.ok { color: #1e7d32; font-weight: 700; white-space: nowrap; }
+
+/* ---------- Kutular ---------- */
+.note {
+  border: 1px solid #f0c36d;
+  background: #fff8e6;
+  padding: .2cm .3cm;
+  margin: .2cm 0 .35cm;
+  font-size: 10pt;
+  page-break-inside: avoid;
+}
+.note b { color: #8a5a00; }
+
+.stats {
+  display: flex;
+  gap: .3cm;
+  margin: .2cm 0 .4cm;
+  page-break-inside: avoid;
+}
+.stats div {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--navy);
+  padding: .2cm .25cm;
+  text-align: center;
+}
+.stats b { display: block; font-size: 20pt; color: var(--navy); line-height: 1.1; }
+.stats span { font-size: 9pt; color: var(--muted); }
+
+/* ---------- Mimari diyagramı ---------- */
+.arch { margin: .2cm auto .4cm; width: 13.5cm; page-break-inside: avoid; }
+.arch .layer {
+  border: 1.5px solid var(--navy);
+  border-radius: 6px;
+  padding: .16cm .3cm;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  background: #fff;
+}
+.arch .layer b { color: var(--navy); }
+.arch .layer span { font-size: 9.5pt; color: var(--muted); text-align: right; }
+.arch .layer.fill { background: var(--navy-soft); }
+.arch .arrow { text-align: center; font-size: 9pt; color: var(--muted); line-height: 1.25; margin: .04cm 0; }
+.arch .arrow::before { content: "▼"; display: block; color: var(--navy); font-size: 10pt; }
+
+/* ---------- Ekran görüntüleri ---------- */
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35cm .4cm;
+  margin: .2cm 0 .3cm;
+}
+figure { margin: 0; text-align: center; page-break-inside: avoid; }
+.shots figure img {
+  width: 3.55cm;
+  border: 1px solid #c9ced8;
+  border-radius: 7px;
+  display: block;
+}
+.shots.wide figure img { width: 4.4cm; }
+figcaption { font-size: 8.8pt; color: var(--muted); margin-top: .08cm; line-height: 1.25; }
+figure.single img { width: 100%; border: 1px solid #d5d9e2; }
+
+.figrow { display: flex; gap: .4cm; align-items: flex-start; page-break-inside: avoid; margin: .2cm 0 .35cm; }
+.figrow figure { flex: 1; }
+.figrow img { width: 100%; border: 1px solid #d5d9e2; border-radius: 4px; }
+
+.problem { page-break-inside: avoid; margin-bottom: .3cm; }
+.problem h4 { margin-bottom: .05cm; color: var(--navy); }
+.problem p { margin-bottom: .08cm; }
+.problem .k { font-weight: 700; }
+
+.refs li { margin: .08cm 0; text-align: left; }
+.small { font-size: 9.5pt; color: var(--muted); }
+
+table.keep { page-break-inside: avoid; }
+pre.tree { white-space: pre; font-size: 8.8pt; }

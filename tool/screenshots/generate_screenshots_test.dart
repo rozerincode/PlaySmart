@@ -11,6 +11,7 @@
 // kayıtlar); bu yüzden test amaçlı API'ler burada da kullanılır.
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -32,6 +33,7 @@ import 'package:playsmart/screens/home_screen.dart';
 import 'package:playsmart/screens/math_screen.dart';
 import 'package:playsmart/widgets/bird_sprites.dart';
 import 'package:playsmart/widgets/game_detail_sheet.dart';
+import 'package:playsmart/widgets/game_over_dialog.dart';
 import 'package:playsmart/widgets/mascot.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -215,4 +217,58 @@ void main() {
       await _capture('alien_$suffix');
     });
   }
+
+  // Ortak katmanlar (rapor §8): yalnızca açık temada.
+  testWidgets('geri sayım', (tester) async {
+    await _pump(tester, home: const MathScreen(), theme: ThemeMode.light);
+    await _advance(tester, const Duration(milliseconds: 350));
+    await _capture('countdown_light');
+  });
+
+  testWidgets('duraklatma', (tester) async {
+    final logic = Game2048Logic.fromGrid(const [
+      [2, 4, 8, 16],
+      [0, 2, 32, 64],
+      [0, 0, 128, 256],
+      [2, 0, 512, 1024],
+    ]);
+    addTearDown(logic.dispose);
+    await _pump(
+      tester,
+      home: Game2048Screen(logic: logic, showCountdown: false),
+      theme: ThemeMode.light,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Duraklat'));
+    await tester.pumpAndSettle();
+    await _capture('pause_light');
+  });
+
+  testWidgets('oyun sonu (rekor)', (tester) async {
+    await _pump(
+      tester,
+      home: const Scaffold(body: SizedBox.expand()),
+      theme: ThemeMode.light,
+    );
+    unawaited(
+      showGameOverDialog(
+        tester.element(find.byType(Scaffold)),
+        game: GameId.math,
+        score: 1480,
+        previousBest: 1250,
+        isNewRecord: true,
+        stats: const [
+          GameOverStat(label: 'Doğru', value: '23', icon: Icons.check_rounded),
+          GameOverStat(
+            label: 'En uzun seri',
+            value: '9',
+            icon: Icons.bolt_rounded,
+          ),
+        ],
+      ),
+    );
+    // Konfeti parçacıkları ekrana yayılsın.
+    await _advance(tester, const Duration(milliseconds: 1800));
+    await _capture('gameover_light');
+  });
 }

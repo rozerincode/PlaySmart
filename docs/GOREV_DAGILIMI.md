@@ -56,7 +56,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 
 ### Figma
 - [ ] Oyun ekranları, açılış ve geri sayım: Figma'da tasarlanıp tasarlanmayacağına Alperen karar verir (oyun görselleri onun kontrolünde)
-- [ ] Rozerin'den devralınan: ana menü kartlarına oyun görselleri, duraklatma ve oyun sonu ekranları (açık + koyu), PNG dışa aktarma (görüntüleme linki Rozerin tarafından eklendi) — ölçüler ve yapılacaklar: `docs/figma/README.md`
+- [x] Rozerin'den devralınan: ana menü kartlarına oyun görselleri, duraklatma ve oyun sonu ekranları (açık + koyu), PNG dışa aktarma — `docs/figma/`
 
 ## Ortak (birlikte)
 
@@ -65,7 +65,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] Uygulama ikonu (`flutter_launcher_icons`) + uygulama adı "PlaySmart" — kaynak: `tool/icon/generate_icon_test.dart`
 - [x] Entegrasyon testi (`integration_test/app_flow_test.dart`) — menüden oyun açma, oynama ve kalıcı skor kaydı akışı
 - [x] README: ekran görüntüleri, kurulum, mimari
-- [ ] Rapor: Figma linki, test çıktısı, ekran görüntüleri, karşılaşılan zorluklar, sonuç bölümleri
+- [x] Rapor: Figma linki, test çıktısı, ekran görüntüleri, karşılaşılan zorluklar, sonuç bölümleri
 
 ## Bağımlılık sırası
 
