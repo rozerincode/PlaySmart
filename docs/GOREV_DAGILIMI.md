@@ -55,7 +55,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 - [x] `test/repository/score_repository_test.dart`
 
 ### Figma
-- [ ] Oyun ekranları, açılış ve geri sayım: Figma'da tasarlanıp tasarlanmayacağına Alperen karar verir (oyun görselleri onun kontrolünde)
+- [x] Oyun ekranları, açılış ve geri sayım: Figma'da tasarlanmadı (Alperen'in kararı) — görselleri elle çizim illüstrasyonlardan oluştuğu için doğrudan uygulamada tasarlandı; gerçek ekran görüntüleri `docs/screenshots/` ve rapor §8'de
 - [x] Rozerin'den devralınan: ana menü kartlarına oyun görselleri, duraklatma ve oyun sonu ekranları (açık + koyu), PNG dışa aktarma — `docs/figma/`
 
 ## Ortak (birlikte)

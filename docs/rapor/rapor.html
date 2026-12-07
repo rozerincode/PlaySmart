@@ -110,14 +110,14 @@ ekranlarını içerir. Oyun kartları, oyun sahneleri, maskotlar ve kelime resim
   <thead><tr><th style="width:24%">Üye</th><th>Sorumluluk alanı</th></tr></thead>
   <tbody>
     <tr><td><b>Rozerin DEVECİ</b></td><td>Proje iskeleti ve altyapı (model, skor deposu, tema, ayarlar), açılış ekranı,
-      ana menü ve oyun detay sayfası, 2048 ve İngilizce Kelime (mantık + ekran), uygulama ikonu, README, Figma tasarımları.</td></tr>
+      ana menü ve oyun detay sayfası, 2048 ve İngilizce Kelime (mantık + ekran), uygulama ikonu, README, Figma tasarım sistemi ve ekranları.</td></tr>
     <tr><td><b>Bekir Alperen AYGÜN</b></td><td>GitHub Actions CI hattı, ortak geri sayım / duraklatma / oyun sonu bileşenleri,
-      Hızlı Matematik, Kuş Oyunu ve Uzaylı Avı (mantık + ekran), entegrasyon testleri, elle çizim illüstrasyonlar ve maskotlar.</td></tr>
+      Hızlı Matematik, Kuş Oyunu ve Uzaylı Avı (mantık + ekran), entegrasyon testleri, elle çizim illüstrasyonlar ve maskotlar, Figma'da duraklatma ve oyun sonu ekranları, rapor.</td></tr>
   </tbody>
 </table>
 <p>Çalışma GitHub üzerinde dal tabanlı yürütülmüştür: her iş <code>feature/&lt;kişi&gt;-&lt;konu&gt;</code> dalında
 yapılmış, <code>main</code> dalına doğrudan gönderim yapılmamış, değişiklikler Pull Request (PR) ile incelenip
-birleştirilmiştir. Proje boyunca <b>36 PR</b> açılıp birleştirilmiştir (Rozerin 22, Alperen 14). Commit
+birleştirilmiştir. Proje boyunca <b>38 PR</b> açılıp birleştirilmiştir (Rozerin 23, Alperen 15). Commit
 mesajları Türkçe ve Conventional Commits biçimindedir (<code>feat(2048): …</code>, <code>fix(uzayli): …</code>).
 Her PR, birleştirilmeden önce CI hattında biçim, statik analiz, test ve APK derleme adımlarından geçmek
 zorundadır; ayrıca CI'ın ürettiği APK telefona kurularak elle denenmiştir. Görev dağılımı ve ilerleme
@@ -137,7 +137,7 @@ karşılandığı ve hangi testlerle doğrulandığı eklenmiştir. Tüm gereksi
     <tr><td class="id">FG-1</td><td>Kullanıcı ana menüden beş oyundan birini seçerek başlatabilmelidir.</td><td><code>HomeScreen</code>, <code>GameDetailSheet</code>, <code>game_routes.dart</code>; entegrasyon testleri beş oyunu menüden açar.</td><td class="ok">✓</td></tr>
     <tr><td class="id">FG-2</td><td>Ana menüde her oyun kartında oyun adı, simgesi ve en yüksek skoru gösterilmelidir.</td><td><code>GameCard</code> (illüstrasyon, ad, rekor); <code>game_card_test</code>.</td><td class="ok">✓</td></tr>
     <tr><td class="id">FG-3</td><td>Her oyun başlamadan önce 3-2-1 geri sayımı gösterilmelidir.</td><td><code>CountdownOverlay</code>; arka plana alınırsa durur, dönüşte baştan sayar.</td><td class="ok">✓</td></tr>
-    <tr><td class="id">FG-4</td><td>Kullanıcı oyun sırasında oyunu duraklatıp devam ettirebilmelidir.</td><td><code>showPauseDialog</code> (Devam Et / Yeniden Başlat / Ana Menü); geri tuşu da duraklatır.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FG-4</td><td>Kullanıcı oyun sırasında oyunu duraklatıp devam ettirebilmelidir.</td><td><code>showPauseDialog</code> (Devam Et / Yeniden Başlat / Ana Menüye Dön); geri tuşu da duraklatır.</td><td class="ok">✓</td></tr>
     <tr><td class="id">FG-5</td><td>Uygulama arka plana alındığında aktif oyun otomatik duraklatılmalıdır.</td><td><code>AutoPauseMixin</code> (<code>WidgetsBindingObserver</code>); <code>auto_pause_test</code>.</td><td class="ok">✓</td></tr>
     <tr><td class="id">FG-6</td><td>Oyun bitince skor ve rekor gösterilmeli; rekor kırılırsa konfeti, "Tekrar Oyna" seçeneği.</td><td><code>showGameOverDialog</code>: sayarak artan skor, kupa + konfeti, oyuna özel istatistik kartları.</td><td class="ok">✓</td></tr>
     <tr><td class="id">FG-7</td><td>En yüksek skor, son skor ve oynanma sayısı cihazda kalıcı saklanmalıdır.</td><td><code>LocalScoreRepository</code> (SharedPreferences) + son 20 oyunun geçmişi; 25 depo testi.</td><td class="ok">✓</td></tr>
@@ -156,7 +156,7 @@ karşılandığı ve hangi testlerle doğrulandığı eklenmiştir. Tüm gereksi
     <tr><td class="id">FOG-3</td><td><b>Kaynak yönetimi:</b> Timer ve AnimationController <code>dispose()</code> içinde bırakılmalı.</td><td>Tüm Ticker, Timer, AnimationController ve çözülmüş görseller <code>dispose()</code> içinde serbest bırakılır; widget testleri ekran kapandıktan sonra bekleyen zamanlayıcı kalmadığını doğrular.</td><td class="ok">✓</td></tr>
     <tr><td class="id">FOG-4</td><td><b>Sağlamlık:</b> Bozuk/eksik veri uygulamayı çökertmemeli.</td><td>Yanlış türdeki, negatif ya da bozuk kayıtlar varsayılan değere düşer; bilinmeyen oyun kimliği hata vermez. 8 ayrı "bozuk veri" testi.</td><td class="ok">✓</td></tr>
     <tr><td class="id">FOG-5</td><td><b>Kod kalitesi:</b> Sıfır lint uyarısı, null-safety, DartDoc.</td><td>Katı <code>analysis_options.yaml</code>; CI'da <code>flutter analyze --fatal-infos --fatal-warnings</code> sıfır uyarı; tüm public sınıf ve metotlarda Türkçe DartDoc.</td><td class="ok">✓</td></tr>
-    <tr><td class="id">FOG-6</td><td><b>Test edilebilirlik:</b> Oyun mantığı arayüzden ayrı ve birim testli.</td><td>Altı mantık sınıfı widget içermez, <code>Random</code> constructor'dan verilir; 142 mantık testi, mantık katmanında <b>%100</b> satır kapsaması.</td><td class="ok">✓</td></tr>
+    <tr><td class="id">FOG-6</td><td><b>Test edilebilirlik:</b> Oyun mantığı arayüzden ayrı ve birim testli.</td><td>Altı mantık sınıfı widget içermez, <code>Random</code> constructor'dan verilir; 144 mantık testi, mantık katmanında <b>%100</b> satır kapsaması.</td><td class="ok">✓</td></tr>
     <tr><td class="id">FOG-7</td><td><b>Sürekli entegrasyon:</b> Her push'ta biçim, analiz, test ve APK.</td><td>GitHub Actions: <code>dart format</code> → <code>flutter analyze</code> → <code>flutter test --coverage</code> → sürüm APK'sı (artifact).</td><td class="ok">✓</td></tr>
   </tbody>
 </table>
@@ -303,8 +303,8 @@ görseller aynı ayarlarla yeniden üretilebilir. Toplam boyut WebP biçiminde y
 <h3 id="figma">4.4 Figma Tasarımları</h3>
 <p>Arayüz, Figma'da <b>"PlaySmart — UI"</b> dosyasında tasarlanmıştır; bağlantıya sahip herkes dosyayı görüntüleyebilir:</p>
 <p style="text-align:left"><code>https://www.figma.com/design/CeYWQUeJKZykJu2tSG5fIv/PlaySmart-UI</code></p>
-<p>Renk ve yazı stilleri <code>lib/theme/</code> içindeki değerlerden Tokens Studio ile alındığı için tasarım ve kod aynı
-kaynağı kullanır. Dosyada 20 ekran bulunur: ana menü (açık, koyu, hiç oynanmamış, kart basılı), beş oyunun
+<p>Figma ekranlarındaki renk kodları, yazı tipi (Nunito) ve yazı boyutları <code>lib/theme/</code> içindeki değerlerle
+birebir aynıdır; tasarım ve kod aynı değerleri kullanır. Dosyada 20 ekran bulunur: ana menü (açık, koyu, hiç oynanmamış, kart basılı), beş oyunun
 "Nasıl oynanır?" detay paneli, ayarlar (açık, koyu, sıfırlama onayı, sıfırlandı), duraklatma (açık, koyu, arka plana
 alınınca) ve oyun sonu (rekor açık/koyu, normal bitiş). Ana menü, detay ve ayarlar ekranlarını Rozerin; kart
 görsellerini, duraklatma ve oyun sonu ekranlarını Alperen hazırlamıştır. Ekranlar arasında prototip bağlantıları
@@ -398,7 +398,7 @@ yanlış olanlar can götürür.</p>
   <thead><tr><th style="width:24%">Özellik</th><th>Gerçekleştirme</th></tr></thead>
   <tbody>
     <tr><td>Geri sayım</td><td><code>CountdownOverlay</code>: bulanık zemin üzerinde 3-2-1; uygulama arka plana alınırsa durur, dönüşte baştan sayar.</td></tr>
-    <tr><td>Duraklat / Devam</td><td>Oyun ekranındaki düğme ve Android geri tuşu duraklatma penceresini açar: Devam Et, Yeniden Başlat, Ana Menü.</td></tr>
+    <tr><td>Duraklat / Devam</td><td>Oyun ekranındaki düğme ve Android geri tuşu duraklatma penceresini açar: Devam Et, Yeniden Başlat, Ana Menüye Dön.</td></tr>
     <tr><td>Otomatik duraklatma</td><td><code>AutoPauseMixin</code> (<code>WidgetsBindingObserver</code>) uygulama arka plana geçince oyunu duraklatır.</td></tr>
     <tr><td>Oyun sonu ekranı</td><td>Sayarak artan skor, eski rekor, rekor kırıldıysa kupa ve konfeti, oyuna özel istatistik kartları, "Tekrar Oyna".</td></tr>
     <tr><td>Kalıcı skor</td><td>En yüksek skor, son skor, oynanma sayısı ve son 20 oyunun geçmişi.</td></tr>
@@ -618,8 +618,8 @@ fonksiyonel olmayan gereksinimin hepsi karşılanmış ve testlerle doğrulanmı
 <ul>
   <li><b>Temiz mimari:</b> Oyun kuralları arayüzden tamamen ayrı; aynı mantık sınıfları hem ekranda hem testte kullanılıyor.</li>
   <li><b>Test güvencesi:</b> 371 otomatik test, %99,4 satır kapsaması (mantıkta %100) ve cihazda çalışan beş uçtan uca akış.</li>
-  <li><b>Profesyonel iş akışı:</b> 36 incelenmiş PR, her değişiklikte otomatik biçim/analiz/test/APK, sıfır lint uyarısı ve belgelenmiş kod.</li>
-  <li><b>Özgün görsel kimlik:</b> 150'ye yakın elle çizim tarzı illüstrasyon, maskotlar ve tutarlı açık/koyu tema.</li>
+  <li><b>Profesyonel iş akışı:</b> 38 incelenmiş PR, her değişiklikte otomatik biçim/analiz/test/APK, sıfır lint uyarısı ve belgelenmiş kod.</li>
+  <li><b>Özgün görsel kimlik:</b> 150 elle çizim tarzı illüstrasyon, maskotlar ve tutarlı açık/koyu tema.</li>
   <li><b>Kullanıcı deneyimi:</b> Kesintiye dayanıklı oyun akışı (arka plan, geri tuşu), anlamlı geri bildirimler, öğretici kelime resimleri.</li>
 </ul>
 
