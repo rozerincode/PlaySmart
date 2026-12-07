@@ -111,7 +111,7 @@ flutter test --update-goldens tool/screenshots/generate_screenshots_test.dart
 
 - GitHub Actions CI her PR'da format, analiz, test ve APK derlemesini çalıştırır
 - `flutter analyze` sıfır uyarı (katı lint kuralları: `strict-casts`, `strict-inference`, `strict-raw-types`)
-- 340'tan fazla otomatik test:
+- 370'ten fazla otomatik test (%99 satır kapsaması):
   - her oyun mantığı için birim testleri (sabit `Random` tohumu ile)
   - her ekran ve ortak bileşen için widget testleri (açık/koyu tema, taşma kontrolü)
   - skor deposu testleri (bozuk veride çökmeme dahil)
@@ -136,6 +136,8 @@ Görüntüler `tool/screenshots/` altındaki üreticiyle koddan alınır; test o
 
 Arayüz, Figma'da "PlaySmart — UI" dosyasında tasarlandı. Renk ve yazı stilleri `lib/theme/` içindeki değerlerden
 Tokens Studio ile alındığı için tasarım ve kod aynı kaynağı kullanır.
+
+Figma dosyası (görüntüleme): [PlaySmart — UI](https://www.figma.com/design/CeYWQUeJKZykJu2tSG5fIv/PlaySmart-UI)
 
 <p align="center">
   <img src="docs/figma/ana_menu.png" width="180" alt="Figma — ana menü">
