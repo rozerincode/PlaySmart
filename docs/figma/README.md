@@ -1,7 +1,7 @@
 # Figma ekranları — "PlaySmart — UI"
 
 "PlaySmart — UI" Figma dosyasından 2x dışa aktarılmış ekranlar (780×1688, 390 px çerçeve).
-Renk ve yazı stilleri `lib/theme/` içindeki değerlerden Tokens Studio ile alındı.
+Renk kodları, yazı tipi (Nunito) ve yazı boyutları `lib/theme/` içindeki değerlerle birebir aynıdır.
 
 **Figma dosyası (görüntüleme linki):** https://www.figma.com/design/CeYWQUeJKZykJu2tSG5fIv/PlaySmart-UI
 

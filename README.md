@@ -134,8 +134,8 @@ Görüntüler `tool/screenshots/` altındaki üreticiyle koddan alınır; test o
 
 ## Figma Tasarımı
 
-Arayüz, Figma'da "PlaySmart — UI" dosyasında tasarlandı. Renk ve yazı stilleri `lib/theme/` içindeki değerlerden
-Tokens Studio ile alındığı için tasarım ve kod aynı kaynağı kullanır.
+Arayüz, Figma'da "PlaySmart — UI" dosyasında tasarlandı. Figma ekranlarındaki renk kodları, yazı tipi (Nunito) ve
+yazı boyutları `lib/theme/` içindeki değerlerle birebir aynıdır; tasarım ve kod aynı değerleri kullanır.
 
 Figma dosyası (görüntüleme): [PlaySmart — UI](https://www.figma.com/design/CeYWQUeJKZykJu2tSG5fIv/PlaySmart-UI)
 
