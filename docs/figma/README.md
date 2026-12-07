@@ -1,31 +1,25 @@
 # Figma ekranları — "PlaySmart — UI"
 
-Rozerin'in Figma dosyasından 2x dışa aktarılmış ekranlar (780×1688, 390 px çerçeve).
+"PlaySmart — UI" Figma dosyasından 2x dışa aktarılmış ekranlar (780×1688, 390 px çerçeve).
 Renk ve yazı stilleri `lib/theme/` içindeki değerlerden Tokens Studio ile alındı.
 
-## Tamamlananlar (Rozerin)
+**Figma dosyası (görüntüleme linki):** https://www.figma.com/design/CeYWQUeJKZykJu2tSG5fIv/PlaySmart-UI
 
-| Ekran | Açık | Koyu / durum |
-|---|---|---|
-| Ana menü | [ana_menu](ana_menu.png) | [koyu](ana_menu_koyu.png) · [boş (hiç oynanmamış)](ana_menu_bos.png) · [kart basılı](ana_menu_basili.png) |
-| "Nasıl oynanır?" detay paneli | [Matematik](detay_matematik.png) · [2048](detay_2048.png) · [İngilizce](detay_ingilizce.png) · [Kuş](detay_kus.png) · [Uzaylı](detay_uzayli.png) | [Matematik koyu](detay_matematik_koyu.png) |
-| Ayarlar | [ayarlar](ayarlar.png) | [koyu](ayarlar_koyu.png) · [sıfırlama onayı](ayarlar_onay.png) · [sıfırlandı](ayarlar_sifirlandi.png) |
+| Ekran | Açık | Koyu / durum | Hazırlayan |
+|---|---|---|---|
+| Ana menü | [ana_menu](ana_menu.png) | [koyu](ana_menu_koyu.png) · [boş (hiç oynanmamış)](ana_menu_bos.png) · [kart basılı](ana_menu_basili.png) | Rozerin |
+| "Nasıl oynanır?" detay paneli | [Matematik](detay_matematik.png) · [2048](detay_2048.png) · [İngilizce](detay_ingilizce.png) · [Kuş](detay_kus.png) · [Uzaylı](detay_uzayli.png) | [Matematik koyu](detay_matematik_koyu.png) | Rozerin |
+| Ayarlar | [ayarlar](ayarlar.png) | [koyu](ayarlar_koyu.png) · [sıfırlama onayı](ayarlar_onay.png) · [sıfırlandı](ayarlar_sifirlandi.png) | Rozerin |
+| Duraklatma | [duraklatma](duraklatma.png) | [koyu](duraklatma_koyu.png) · [arka plana alınınca](duraklatma_arka_plan.png) | Alperen |
+| Oyun sonu | [rekor](oyun_sonu_rekor.png) · [normal bitiş](oyun_sonu_normal.png) | [rekor, koyu](oyun_sonu_koyu.png) | Alperen |
 
-Metinler ve renkler koddaki ile karşılaştırıldı, eşleşiyor.
+Ana menü kartlarındaki oyun görselleri uygulamadaki illüstrasyonlarla aynıdır
+(`assets/images/games/`; Bekir Alperen Aygün, yerel Stable Diffusion ile üretildi).
+Metinler ve renkler koddaki ile karşılaştırıldı, eşleşiyor. Prototip okları: duraklatmada "Devam Et" önceki ekrana,
+"Ana Menüye Dön" ve oyun sonunda "Ana Menü" ana menüye gider.
 
-## Kalanlar (Alperen)
-
-1. **Kart görselleri:** Ana menü kartlarındaki `[IMAGE: …]` yer tutucularına
-   `assets/images/games/{2048,math,english,bird,alien}.webp` görsellerini koy
-   (*Fill → Image*; WebP açılmazsa PNG'ye çevir). Kaynak notu:
-   "Oyun illüstrasyonları: Bekir Alperen Aygün (yerel Stable Diffusion ile üretildi)".
-2. **Duraklatma** ekranı: açık ve koyu (ölçüler aşağıda).
-3. **Oyun sonu** ekranı: rekor (açık) ve koyu (ölçüler aşağıda).
-4. *(İsteğe bağlı)* Zorluk/Kategori çipleri: Figma'da tam genişlik ve kalın çerçeveli.
-   Uygulamada ise yazı genişliğinde `ChoiceChip`, ince gri çerçeveli; seçili olan oyun renginin
-   %20 tonuyla dolu (`lib/widgets/game_detail_sheet.dart`). İstenirse Figma uygulamaya benzetilir.
-5. Dışa aktarma: tüm ekranlar PNG 2x, ayrıca *Share → Anyone with the link – can view* linki
-   (rapor §4.4 için).
+*(Açık konu)* Zorluk/Kategori çipleri: Figma'da tam genişlik ve kalın çerçeveli; uygulamada yazı genişliğinde
+`ChoiceChip`, ince gri çerçeveli, seçili olan oyun renginin %20 tonuyla dolu (`lib/widgets/game_detail_sheet.dart`).
 
 ---
 
