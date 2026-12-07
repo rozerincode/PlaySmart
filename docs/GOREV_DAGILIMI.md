@@ -56,7 +56,7 @@ Dal adı önerisi her görevin yanında verilmiştir. Merge: **Alperen**.
 
 ### Figma
 - [ ] Oyun ekranları, açılış ve geri sayım: Figma'da tasarlanıp tasarlanmayacağına Alperen karar verir (oyun görselleri onun kontrolünde)
-- [ ] Rozerin'den devralınan: ana menü kartlarına oyun görselleri, duraklatma ve oyun sonu ekranları (açık + koyu), PNG dışa aktarma ve paylaşım linki — ölçüler ve yapılacaklar: `docs/figma/README.md`
+- [ ] Rozerin'den devralınan: ana menü kartlarına oyun görselleri, duraklatma ve oyun sonu ekranları (açık + koyu), PNG dışa aktarma (görüntüleme linki Rozerin tarafından eklendi) — ölçüler ve yapılacaklar: `docs/figma/README.md`
 
 ## Ortak (birlikte)
 

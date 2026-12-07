@@ -3,6 +3,8 @@
 Rozerin'in Figma dosyasından 2x dışa aktarılmış ekranlar (780×1688, 390 px çerçeve).
 Renk ve yazı stilleri `lib/theme/` içindeki değerlerden Tokens Studio ile alındı.
 
+**Figma dosyası (görüntüleme linki):** https://www.figma.com/design/CeYWQUeJKZykJu2tSG5fIv/PlaySmart-UI
+
 ## Tamamlananlar (Rozerin)
 
 | Ekran | Açık | Koyu / durum |
@@ -24,8 +26,8 @@ Metinler ve renkler koddaki ile karşılaştırıldı, eşleşiyor.
 4. *(İsteğe bağlı)* Zorluk/Kategori çipleri: Figma'da tam genişlik ve kalın çerçeveli.
    Uygulamada ise yazı genişliğinde `ChoiceChip`, ince gri çerçeveli; seçili olan oyun renginin
    %20 tonuyla dolu (`lib/widgets/game_detail_sheet.dart`). İstenirse Figma uygulamaya benzetilir.
-5. Dışa aktarma: tüm ekranlar PNG 2x, ayrıca *Share → Anyone with the link – can view* linki
-   (rapor §4.4 için).
+5. Dışa aktarma: yeni ve değişen ekranlar PNG 2x, bu klasöre yukarıdaki dosya adlarıyla.
+   (Görüntüleme linki Rozerin tarafından eklendi, yukarıda.)
 
 ---
 
