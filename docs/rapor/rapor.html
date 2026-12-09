@@ -100,10 +100,11 @@ otomatik testler, sürekli entegrasyon (CI), kod incelemeli dal tabanlı iş ak�
 </ul>
 <p>Bunlara ek olarak uygulama; açılış ekranı, istatistik özetli ana menü, her oyun için kuralları
 ve rekoru gösteren detay sayfası (Kelime için kategori, Matematik için zorluk seçimi), ayarlar
-(tema: sistem/açık/koyu, titreşim, skorları sıfırlama), oyun başına en yüksek skor, son skor ve
+(tema: sistem/açık/koyu, titreşim, ses efektleri, müzik, skorları sıfırlama), oyun başına en yüksek skor, son skor ve
 oynanma sayısının saklanması ve tüm oyunlarda ortak olan geri sayım, duraklatma ve oyun sonu
 ekranlarını içerir. Oyun kartları, oyun sahneleri, maskotlar ve kelime resimleri elle çizim
-(çocuk kitabı) tarzı illüstrasyonlarla hazırlanmıştır.</p>
+(çocuk kitabı) tarzı illüstrasyonlarla hazırlanmıştır. Menüde ve oyunlarda arka plan müziği çalar;
+her oyunun kendine özgü ses efektleri vardır.</p>
 
 <h3 id="ekip">1.3 Ekip ve Çalışma Yöntemi</h3>
 <table class="keep">
@@ -112,12 +113,12 @@ ekranlarını içerir. Oyun kartları, oyun sahneleri, maskotlar ve kelime resim
     <tr><td><b>Rozerin DEVECİ</b></td><td>Proje iskeleti ve altyapı (model, skor deposu, tema, ayarlar), açılış ekranı,
       ana menü ve oyun detay sayfası, 2048 ve İngilizce Kelime (mantık + ekran), uygulama ikonu, README, Figma tasarım sistemi ve ekranları.</td></tr>
     <tr><td><b>Bekir Alperen AYGÜN</b></td><td>GitHub Actions CI hattı, ortak geri sayım / duraklatma / oyun sonu bileşenleri,
-      Hızlı Matematik, Kuş Oyunu ve Uzaylı Avı (mantık + ekran), entegrasyon testleri, elle çizim illüstrasyonlar ve maskotlar, Figma'da duraklatma ve oyun sonu ekranları, rapor.</td></tr>
+      Hızlı Matematik, Kuş Oyunu ve Uzaylı Avı (mantık + ekran), entegrasyon testleri, elle çizim illüstrasyonlar ve maskotlar, ses efektleri ve müzik altyapısı, Figma'da duraklatma ve oyun sonu ekranları, rapor.</td></tr>
   </tbody>
 </table>
 <p>Çalışma GitHub üzerinde dal tabanlı yürütülmüştür: her iş <code>feature/&lt;kişi&gt;-&lt;konu&gt;</code> dalında
 yapılmış, <code>main</code> dalına doğrudan gönderim yapılmamış, değişiklikler Pull Request (PR) ile incelenip
-birleştirilmiştir. Proje boyunca <b>38 PR</b> açılıp birleştirilmiştir (Rozerin 23, Alperen 15). Commit
+birleştirilmiştir. Proje boyunca <b>40 PR</b> açılıp birleştirilmiştir (Rozerin 23, Alperen 17). Commit
 mesajları Türkçe ve Conventional Commits biçimindedir (<code>feat(2048): …</code>, <code>fix(uzayli): …</code>).
 Her PR, birleştirilmeden önce CI hattında biçim, statik analiz, test ve APK derleme adımlarından geçmek
 zorundadır; ayrıca CI'ın ürettiği APK telefona kurularak elle denenmiştir. Görev dağılımı ve ilerleme
@@ -217,11 +218,12 @@ bozuk kayıtlar atlanır, sağlamlar korunur (FOG-4). <code>durationSeconds</cod
 sayım ve duraklatma süreye sayılmaz.</p>
 
 <h3 id="klasor">3.4 Klasör Yapısı</h3>
-<pre class="tree">lib/                   44 Dart dosyası, ~10.700 satır
+<pre class="tree">lib/                   48 Dart dosyası, ~11.150 satır
 ├── main.dart, app.dart  giriş, MultiProvider, tema
 ├── screens/           splash, home, 5 oyun ekranı, game_routes
 ├── logic/             5 oyunun mantığı + combo_counter (ChangeNotifier)
-├── controllers/       stats_controller, settings_controller
+├── controllers/       stats_controller, settings_controller, audio_controller
+├── audio/             AudioBackend (soyut), audioplayers arka ucu, ses listesi
 ├── repository/        score_repository (soyut), local_score_repository
 ├── models/            game_score, game_stats, game_id, word_pair
 ├── data/              words.dart (125 kelime), game_guides.dart
@@ -230,12 +232,12 @@ sayım ve duraklatma süreye sayılmaz.</p>
 └── widgets/           game_card, game_detail_sheet, countdown_overlay,
                        pause_dialog, game_over_dialog, settings_sheet,
                        game_2048_board, mascot, bird_scene_painter
-test/                  29 test dosyası, 371 test
+test/                  30 test dosyası, 384 test
 ├── logic/ repository/ controllers/ models/ core/ theme/
 ├── screens/ widgets/  widget testleri
 └── helpers/           sahte skor deposu, pumpApp (390x844)
 integration_test/      5 oyunun uçtan uca akışları (cihazda)
-assets/                gömülü Nunito, illüstrasyonlar, ikon
+assets/                gömülü Nunito, illüstrasyonlar, ses ve müzik, ikon
 tool/                  ekran görüntüsü, ikon, görsel ve rapor betikleri
 .github/workflows/     ci.yml — CI hattı</pre>
 </section>
@@ -404,6 +406,7 @@ yanlış olanlar can götürür.</p>
     <tr><td>Kalıcı skor</td><td>En yüksek skor, son skor, oynanma sayısı ve son 20 oyunun geçmişi.</td></tr>
     <tr><td>Kaynak temizliği</td><td>Tüm Ticker, Timer ve AnimationController nesneleri <code>dispose()</code> içinde bırakılır.</td></tr>
     <tr><td>Titreşim</td><td>Önemli anlarda <code>HapticFeedback.lightImpact()</code>; ayarlardan kapatılabilir.</td></tr>
+    <tr><td>Ses ve müzik</td><td><code>AudioController</code>: menüde ve oyunlarda ayrı arka plan müziği (oyun açılınca ve yeniden başlatılınca baştan çalar, uygulama arka plana geçince durur). Her oyuna özgü efektler: 2048'de kaydırma ve birleşme, Matematik ve Kelime'de doğru/yanlış, Kuş'ta iyi/kötü yakalama, Uzaylı'da patlama ve kaçış; ayrıca geri sayım, duraklatma, oyun sonu ve rekor sesleri. Efektler ve müzik ayarlardan ayrı ayrı kapatılabilir.</td></tr>
     <tr><td>Ekran uyumu</td><td>Tüm ölçüler ekrana oranlı; telefon ve tablet boyutunda test edilmiştir.</td></tr>
   </tbody>
 </table>
@@ -421,11 +424,13 @@ yanlış olanlar can götürür.</p>
     <tr><td>shared_preferences</td><td>Skor ve ayarlar gibi küçük anahtar-değer verilerini cihazda kalıcı saklamak için hafif ve yeterli bir çözüm.</td></tr>
     <tr><td>google_fonts</td><td>Nunito yazı tipi; font dosyaları gömülü, çalışma anında internetten indirme kapalı.</td></tr>
     <tr><td>confetti</td><td>Rekor kırıldığında oyun sonu ekranındaki konfeti animasyonu.</td></tr>
+    <tr><td>audioplayers</td><td>Arka plan müziği (döngü) ve ses efektleri; efektler küçük oynatıcı havuzlarıyla (<code>AudioPool</code>) üst üste çalabilir. Uygulama pakete doğrudan değil <code>AudioBackend</code> arayüzüne bağlıdır, testlerde sessiz arka uç kullanılır.</td></tr>
     <tr><td>flutter_launcher_icons</td><td>Uygulama ikonunun tüm ekran yoğunlukları ve uyarlanabilir (adaptive) ikon için otomatik üretilmesi.</td></tr>
     <tr><td>flutter_test, integration_test</td><td>Birim ve widget testleri; cihazda çalışan uçtan uca akış testleri.</td></tr>
     <tr><td>Figma</td><td>Kodlamadan önce ekranların arayüz tasarımı.</td></tr>
     <tr><td>Git / GitHub, GitHub CLI</td><td>Sürüm kontrolü, dal + Pull Request tabanlı iki kişilik ekip çalışması.</td></tr>
     <tr><td>GitHub Actions</td><td>Her PR'da ve <code>main</code>'e her gönderimde biçim, analiz, test + kapsam ve APK derlemesinin otomatik çalışması.</td></tr>
+    <tr><td>Kenney ses paketleri, Google Gemini</td><td>Ses efektleri Kenney'nin CC0 (kamu malı) lisanslı paketlerinden seçilip ffmpeg ile kırpıldı ve ses seviyeleri eşitlendi; menü ve oyun müzikleri ekip tarafından Gemini ile üretildi. Kaynak listesi: <code>assets/audio/CREDITS.md</code>.</td></tr>
     <tr><td>Stable Diffusion (Automatic1111), rembg</td><td>Elle çizim tarzı illüstrasyonların yerelde üretilmesi ve nesne görsellerinin zemininin silinmesi (yalnızca geliştirme aracı; uygulamaya dahil değildir).</td></tr>
     <tr><td>VS Code, Android Studio</td><td>Flutter/Dart eklentileriyle geliştirme ortamı; Android SDK yönetimi.</td></tr>
     <tr><td>Claude Code</td><td>Yapay zekâ destekli kodlama asistanı; kod incelemesi, test yazımı ve belgelendirmede yardımcı olarak kullanıldı. Üretilen her değişiklik ekip tarafından incelenip CI'dan geçirildikten sonra birleştirildi.</td></tr>
@@ -439,9 +444,9 @@ yanlış olanlar can götürür.</p>
 <p>Oyun mantığı arayüzden ayrıldığı için doğrudan birim testleriyle doğrulanabilmektedir. Ekranlar ve ortak bileşenler
 ise widget testleriyle, sahte bir skor deposu ve gerçek telefon boyutunda (390x844) açılarak sınanmıştır.</p>
 <div class="stats">
-  <div><b>371</b><span>test (birim + widget)</span></div>
+  <div><b>384</b><span>test (birim + widget)</span></div>
   <div><b>0</b><span>başarısız test</span></div>
-  <div><b>%99,4</b><span>satır kapsaması</span></div>
+  <div><b>%98,4</b><span>satır kapsaması</span></div>
   <div><b>%100</b><span>oyun mantığı kapsaması</span></div>
   <div><b>5</b><span>uçtan uca akış testi</span></div>
 </div>
@@ -451,28 +456,31 @@ ise widget testleriyle, sahte bir skor deposu ve gerçek telefon boyutunda (390x
   <thead><tr><th style="width:30%">Grup</th><th class="num" style="width:10%">Test</th><th>Neyi doğrular</th></tr></thead>
   <tbody>
     <tr><td>Oyun mantığı (<code>test/logic</code>)</td><td class="num">144</td><td>2048 (31): birleşme kuralları, bir taşın tek hamlede tek kez birleşmesi, yeni taş, <code>isGameOver()</code>, geri alma · Matematik (40): soru üretimi, seviyeler, tam bölme, negatif sonuç olmaması, can, süre, puan formülü · Kelime (31): benzersiz şıklar, aynı kategoriden çeldirici, tekrar etmeyen sorular, yakın anlamlı renklerin (red/scarlet) aynı soruda çıkmaması · Kuş (20) · Uzaylı (17) · Combo (5)</td></tr>
-    <tr><td>Ekranlar (<code>test/screens</code>)</td><td class="num">108</td><td>Oyun akışları, geri sayım, duraklatma, arka plana alma, skor kaydı, oyun sonu, geri tuşu, maskot tepkileri</td></tr>
+    <tr><td>Ekranlar (<code>test/screens</code>)</td><td class="num">109</td><td>Oyun akışları, geri sayım, duraklatma, arka plana alma, skor kaydı, oyun sonu, geri tuşu, maskot tepkileri</td></tr>
     <tr><td>Ortak bileşenler (<code>test/widgets</code>)</td><td class="num">64</td><td>Oyun kartı, detay sayfası, geri sayım, duraklatma, oyun sonu, 2048 tahtası, maskot, görsellerin varlığı</td></tr>
     <tr><td>Skor deposu (<code>test/repository</code>)</td><td class="num">25</td><td>Kaydet/oku, rekor güncelleme, kalıcılık, geçmiş, oyunların bağımsızlığı, sıfırlama, 8 bozuk veri senaryosu</td></tr>
-    <tr><td>Denetleyiciler, model, tema, çekirdek</td><td class="num">30</td><td>Tema ve titreşim tercihleri, rekor bildirimi, bilinmeyen oyun kimliği, yazı boyutları, oranlı ölçüler, sayı biçimi</td></tr>
-    <tr><td><b>Toplam</b></td><td class="num"><b>371</b></td><td></td></tr>
+    <tr><td>Denetleyiciler, model, tema, çekirdek</td><td class="num">42</td><td>Tema, titreşim, ses ve müzik tercihleri; müzik seçimi, oyun açılışında baştan çalma, arka planda durma, rekor bildirimi, bilinmeyen oyun kimliği, yazı boyutları, oranlı ölçüler, sayı biçimi</td></tr>
+    <tr><td><b>Toplam</b></td><td class="num"><b>384</b></td><td></td></tr>
   </tbody>
 </table>
 
 <h3>Kod kapsaması</h3>
-<p><code>flutter test --coverage</code> çıktısına göre test sırasında yüklenen 37 kaynak dosyada 4.102 satırın 4.076'sı
-çalıştırılmıştır (<b>%99,4</b>). Kapsama raporunda yer almayan yedi dosya (<code>main.dart</code>, kelime listesi, renk sabitleri,
+<p><code>flutter test --coverage</code> çıktısına göre test sırasında yüklenen 41 kaynak dosyada 4.250 satırın 4.183'ü
+çalıştırılmıştır (<b>%98,4</b>). Çalışmayan satırların yarısından fazlası, cihazın ses donanımıyla konuşan
+<code>AudioPlayersBackend</code> sınıfındadır: testlerde yerine sessiz arka uç verildiği için çalışmaz, telefonda elle denenmiştir.
+Ses kararlarını veren <code>AudioController</code> ise sahte arka uçla test edilmiştir. Kapsama raporunda yer almayan yedi dosya (<code>main.dart</code>, kelime listesi, renk sabitleri,
 soyut depo arayüzü gibi) çalıştırılabilir satır içermeyen tanım dosyalarıdır.</p>
 <table class="keep">
   <thead><tr><th>Klasör</th><th class="num">Satır</th><th class="num">Çalışan</th><th class="num">Kapsama</th></tr></thead>
   <tbody>
     <tr><td>logic/</td><td class="num">561</td><td class="num">561</td><td class="num">%100</td></tr>
-    <tr><td>repository/, controllers/, theme/, app.dart</td><td class="num">165</td><td class="num">165</td><td class="num">%100</td></tr>
-    <tr><td>widgets/</td><td class="num">1.176</td><td class="num">1.171</td><td class="num">%99,6</td></tr>
-    <tr><td>screens/</td><td class="num">2.112</td><td class="num">2.101</td><td class="num">%99,5</td></tr>
+    <tr><td>repository/, controllers/, theme/, app.dart</td><td class="num">243</td><td class="num">240</td><td class="num">%98,8</td></tr>
+    <tr><td>widgets/</td><td class="num">1.194</td><td class="num">1.190</td><td class="num">%99,7</td></tr>
+    <tr><td>screens/</td><td class="num">2.119</td><td class="num">2.108</td><td class="num">%99,5</td></tr>
     <tr><td>core/</td><td class="num">32</td><td class="num">30</td><td class="num">%93,8</td></tr>
     <tr><td>models/</td><td class="num">56</td><td class="num">48</td><td class="num">%85,7</td></tr>
-    <tr><td><b>Toplam</b></td><td class="num"><b>4.102</b></td><td class="num"><b>4.076</b></td><td class="num"><b>%99,4</b></td></tr>
+    <tr><td>audio/ (cihaz ses arka ucu)</td><td class="num">45</td><td class="num">6</td><td class="num">%13,3</td></tr>
+    <tr><td><b>Toplam</b></td><td class="num"><b>4.250</b></td><td class="num"><b>4.183</b></td><td class="num"><b>%98,4</b></td></tr>
   </tbody>
 </table>
 
@@ -480,9 +488,9 @@ soyut depo arayüzü gibi) çalıştırılabilir satır içermeyen tanım dosyal
 <pre>$ flutter test
 00:00 +0: loading test/logic/game_2048_logic_test.dart
 ...
-00:09 +352: test/widgets/game_detail_sheet_test.dart: Hızlı Matematik: seçilen zorluk oyuna aktarılır
-00:09 +353: test/widgets/game_detail_sheet_test.dart: Hızlı Matematik: zorluk seçilmezse Orta ile açılır
-00:09 +371: All tests passed!
+00:10 +382: test/widgets/game_detail_sheet_test.dart: Hızlı Matematik: seçilen zorluk oyuna aktarılır
+00:10 +383: test/widgets/game_detail_sheet_test.dart: Hızlı Matematik: zorluk seçilmezse Orta ile açılır
+00:10 +384: All tests passed!
 
 $ flutter analyze
 No issues found!</pre>
@@ -496,7 +504,7 @@ doğrulama; Kuş Oyunu'nda kuşu sürükleme ve geri tuşuyla duraklatma; Uzayl�
 <p>Her PR'da ve <code>main</code>'e her gönderimde GitHub Actions şu adımları çalıştırır; bir adım başarısızsa PR birleştirilemez:</p>
 <pre>1. dart format --set-exit-if-changed .          biçim
 2. flutter analyze --fatal-infos --fatal-warnings  sıfır uyarı
-3. flutter test --coverage                        371 test + kapsam raporu (artifact)
+3. flutter test --coverage                        384 test + kapsam raporu (artifact)
 4. flutter build apk --release                    APK (artifact) — ~6 dk</pre>
 <p>CI'ın ürettiği APK, PR birleştirilmeden önce telefona kurularak elle de denenmiştir; örneğin Uzaylı Avı'ndaki patlama
 efektlerinin birikmesi hatası (§9) bu yolla bulunmuştur.</p>
@@ -617,10 +625,10 @@ fonksiyonel olmayan gereksinimin hepsi karşılanmış ve testlerle doğrulanmı
 <h3>Güçlü yanlar</h3>
 <ul>
   <li><b>Temiz mimari:</b> Oyun kuralları arayüzden tamamen ayrı; aynı mantık sınıfları hem ekranda hem testte kullanılıyor.</li>
-  <li><b>Test güvencesi:</b> 371 otomatik test, %99,4 satır kapsaması (mantıkta %100) ve cihazda çalışan beş uçtan uca akış.</li>
-  <li><b>Profesyonel iş akışı:</b> 38 incelenmiş PR, her değişiklikte otomatik biçim/analiz/test/APK, sıfır lint uyarısı ve belgelenmiş kod.</li>
+  <li><b>Test güvencesi:</b> 384 otomatik test, %98,4 satır kapsaması (mantıkta %100) ve cihazda çalışan beş uçtan uca akış.</li>
+  <li><b>Profesyonel iş akışı:</b> 40 incelenmiş PR, her değişiklikte otomatik biçim/analiz/test/APK, sıfır lint uyarısı ve belgelenmiş kod.</li>
   <li><b>Özgün görsel kimlik:</b> 150 elle çizim tarzı illüstrasyon, maskotlar ve tutarlı açık/koyu tema.</li>
-  <li><b>Kullanıcı deneyimi:</b> Kesintiye dayanıklı oyun akışı (arka plan, geri tuşu), anlamlı geri bildirimler, öğretici kelime resimleri.</li>
+  <li><b>Kullanıcı deneyimi:</b> Kesintiye dayanıklı oyun akışı (arka plan, geri tuşu), anlamlı geri bildirimler (ses, titreşim, animasyon), arka plan müziği, öğretici kelime resimleri.</li>
 </ul>
 
 <h3>Zayıf yanlar ve sınırlılıklar</h3>
@@ -628,8 +636,7 @@ fonksiyonel olmayan gereksinimin hepsi karşılanmış ve testlerle doğrulanmı
   <li>Uygulama yalnızca Android'de denenmiştir; iOS derlemesi yapılmamıştır.</li>
   <li>Skorlar yalnızca cihazda tutulur; cihaz değişince ya da uygulama silinince kaybolur, arkadaşlarla karşılaştırma yoktur.</li>
   <li>Arayüz yalnızca Türkçedir; kelime havuzu 125 kelimeyle sınırlıdır.</li>
-  <li>Ses efekti ve müzik bulunmamaktadır.</li>
-  <li>İllüstrasyonlar uygulama boyutunu yaklaşık 3,8 MB artırmıştır.</li>
+  <li>İllüstrasyonlar (~3,8 MB) ve ses dosyaları (~4,9 MB, çoğu iki müzik parçası) uygulama boyutunu artırmıştır.</li>
 </ul>
 
 <h3>Gelecekte eklenebilecek özellikler</h3>
@@ -637,7 +644,6 @@ fonksiyonel olmayan gereksinimin hepsi karşılanmış ve testlerle doğrulanmı
   <li>Çoklu dil desteği (İngilizce arayüz) ve kelime havuzunun genişletilmesi, kelimelerin sesli okunması.</li>
   <li>Kayıtlı oyun geçmişini grafiklerle gösteren istatistik ekranı.</li>
   <li>Rozet ve günlük görev sistemi; çevrim içi skor tablosu.</li>
-  <li>Ses efektleri ve arka plan müziği (ayarlardan kapatılabilir).</li>
   <li>Kuş ve Uzaylı oyunlarına seviye/bölüm yapısı.</li>
 </ul>
 <p>Proje süresince ders kapsamındaki konular — widget ağacı, hareket algılama, Ticker ve animasyonlar, durum yönetimi, kalıcı veri,
@@ -655,6 +661,7 @@ pratiği kazanılmıştır.</p>
   <li>shared_preferences paketi. https://pub.dev/packages/shared_preferences</li>
   <li>google_fonts paketi. https://pub.dev/packages/google_fonts</li>
   <li>confetti paketi. https://pub.dev/packages/confetti</li>
+  <li>audioplayers paketi. https://pub.dev/packages/audioplayers</li>
   <li>flutter_launcher_icons paketi. https://pub.dev/packages/flutter_launcher_icons</li>
   <li>material_ui paketi. https://pub.dev/packages/material_ui</li>
   <li>Flutter Testing Documentation. https://docs.flutter.dev/testing</li>
@@ -664,6 +671,7 @@ pratiği kazanılmıştır.</p>
   <li>Lykon, DreamShaper XL Lightning. https://huggingface.co/Lykon/dreamshaper-xl-lightning</li>
   <li>artificialguybr, StoryBook Redmond (SDXL LoRA). https://civitai.com/models/132128</li>
   <li>rembg — arka plan silme aracı. https://github.com/danielgatis/rembg</li>
+  <li>Kenney, Interface Sounds / Digital Audio / Impact Sounds / Casino Audio (CC0). https://kenney.nl/assets/category:Audio</li>
   <li>Proje kaynak kodu. https://github.com/rozerincode/PlaySmart</li>
 </ol>
 </section>
