@@ -37,6 +37,7 @@ Combo çarpanı: art arda 3 doğruda x2, 6 doğruda x3 (Matematik ve Kelime orta
 - En yüksek skor, son skor ve oynanma sayısının cihazda kalıcı saklanması
 - Açık/koyu tema
 - Dokunsal geri bildirim (ayarlardan kapatılabilir)
+- Arka plan müziği (menüde ve oyunlarda ayrı; oyun açılınca ve yeniden başlatılınca baştan çalar) ve oyuna özgü ses efektleri — ayarlardan ayrı ayrı kapatılabilir. Kaynaklar: [assets/audio/CREDITS.md](assets/audio/CREDITS.md)
 - Ekran boyutuna oranlı arayüz
 
 ## Mimari
@@ -64,7 +65,8 @@ PlaySmart/
 │   ├── app.dart
 │   ├── screens/          # Açılış, ana menü, oyun ekranları
 │   ├── logic/            # Oyun mantıkları
-│   ├── controllers/      # İstatistik ve ayarlar
+│   ├── controllers/      # İstatistik, ayarlar ve ses
+│   ├── audio/            # Ses arka ucu (soyut + audioplayers) ve ses listesi
 │   ├── repository/       # Skor deposu
 │   ├── models/           # Veri modelleri
 │   ├── data/             # Kelime havuzu
@@ -111,7 +113,7 @@ flutter test --update-goldens tool/screenshots/generate_screenshots_test.dart
 
 - GitHub Actions CI her PR'da format, analiz, test ve APK derlemesini çalıştırır
 - `flutter analyze` sıfır uyarı (katı lint kuralları: `strict-casts`, `strict-inference`, `strict-raw-types`)
-- 370'ten fazla otomatik test (%99 satır kapsaması):
+- 380'den fazla otomatik test (%98 satır kapsaması; oyun mantığında %100):
   - her oyun mantığı için birim testleri (sabit `Random` tohumu ile)
   - her ekran ve ortak bileşen için widget testleri (açık/koyu tema, taşma kontrolü)
   - skor deposu testleri (bozuk veride çökmeme dahil)
