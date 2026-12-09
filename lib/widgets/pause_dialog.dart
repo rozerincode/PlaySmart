@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../core/format.dart';
 import '../core/responsive.dart';
 import '../models/game_id.dart';
@@ -48,6 +50,7 @@ Future<PauseAction> showPauseDialog(
   required int score,
   bool fromBackground = false,
 }) async {
+  context.playSfx(Sfx.pause);
   final action = await showDialog<PauseAction>(
     context: context,
     barrierDismissible: false,

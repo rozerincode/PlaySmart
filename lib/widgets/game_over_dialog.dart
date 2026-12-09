@@ -1,6 +1,8 @@
 import 'package:confetti/confetti.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../core/format.dart';
 import '../core/responsive.dart';
 import '../models/game_id.dart';
@@ -127,6 +129,7 @@ class _GameOverDialogState extends State<GameOverDialog> {
   void initState() {
     super.initState();
     if (widget.isNewRecord) _confetti.play();
+    context.playSfx(widget.isNewRecord ? Sfx.newRecord : Sfx.gameOver);
   }
 
   @override

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
 import '../core/auto_pause.dart';
@@ -196,6 +198,7 @@ class _Game2048ScreenState extends State<Game2048Screen> with AutoPauseMixin {
       _lastGain = gain;
       _gainKey++;
     }
+    context.playSfx(merged ? Sfx.merge : Sfx.swipe);
     if (merged && context.read<SettingsController>().hapticsEnabled) {
       HapticFeedback.lightImpact();
     }

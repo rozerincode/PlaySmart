@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../logic/math_logic.dart';
 import '../models/game_id.dart';
 import '../models/word_pair.dart';
@@ -29,11 +31,15 @@ Widget gameScreenFor(
 };
 
 /// [game] oyununun ekranına geçiş rotası.
+///
+/// Oyun açık kaldığı sürece oyun müziği çalar; çıkınca menü müziği döner.
 Route<void> gameRoute(
   GameId game, {
   WordCategory? category,
   MathDifficulty? difficulty,
 }) => MaterialPageRoute<void>(
-  builder: (_) =>
-      gameScreenFor(game, category: category, difficulty: difficulty),
+  builder: (_) => BackgroundMusic(
+    track: MusicTrack.game,
+    child: gameScreenFor(game, category: category, difficulty: difficulty),
+  ),
 );

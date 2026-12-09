@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
 import '../core/auto_pause.dart';
@@ -177,6 +179,7 @@ class _EnglishScreenState extends State<EnglishScreen>
 
   void _answer(int index) {
     final correct = _logic.answer(index);
+    if (correct != null) context.playSfx(correct ? Sfx.correct : Sfx.wrong);
     if (correct == true && context.read<SettingsController>().hapticsEnabled) {
       HapticFeedback.lightImpact();
     }

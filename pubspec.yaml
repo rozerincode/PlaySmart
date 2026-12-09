@@ -18,6 +18,7 @@ dependencies:
   material_ui: ^1.11.1
   provider: ^6.1.5+1
   shared_preferences: ^2.5.6
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
@@ -39,6 +40,9 @@ flutter:
     - assets/images/alien/
     - assets/images/mascot/
     - assets/images/words/
+    # Ses efektleri (Kenney, CC0) ve arka plan müzikleri; bkz. assets/audio/CREDITS.md
+    - assets/audio/sfx/
+    - assets/audio/music/
 
 # Uygulama ikonu: `dart run flutter_launcher_icons`
 # Kaynak PNG'ler tool/icon/generate_icon_test.dart ile üretilir.

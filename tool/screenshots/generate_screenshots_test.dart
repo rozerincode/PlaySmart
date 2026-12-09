@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:playsmart/app.dart';
+import 'package:playsmart/audio/audio_backend.dart';
 import 'package:playsmart/data/words.dart';
 import 'package:playsmart/logic/alien_logic.dart';
 import 'package:playsmart/logic/bird_logic.dart';
@@ -105,6 +106,7 @@ Future<void> _pump(
       prefs: prefs,
       repository: LocalScoreRepository(prefs),
       home: home,
+      audioBackend: const SilentAudioBackend(),
     ),
   );
   await tester.runAsync(GoogleFonts.pendingFonts);

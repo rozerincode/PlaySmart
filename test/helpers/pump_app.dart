@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:playsmart/app.dart';
+import 'package:playsmart/audio/audio_backend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_score_repository.dart';
@@ -34,7 +35,12 @@ Future<FakeScoreRepository> pumpApp(
   final repo = repository ?? FakeScoreRepository();
 
   await tester.pumpWidget(
-    PlaySmartApp(prefs: sharedPrefs, repository: repo, home: home),
+    PlaySmartApp(
+      prefs: sharedPrefs,
+      repository: repo,
+      home: home,
+      audioBackend: const SilentAudioBackend(),
+    ),
   );
   // Gömülü Nunito fontları asenkron yüklenir; yerleşim ölçülmeden önce
   // yüklenmelerini bekle.

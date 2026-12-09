@@ -54,5 +54,29 @@ void main() {
       expect(notified, 1);
       expect(settings.hapticsEnabled, isFalse);
     });
+
+    test(
+      'ses ve müzik varsayılan açık, bozuk kayıtta da açık (FOG-4)',
+      () async {
+        final settings = await _create({
+          'settings.sound': 1,
+          'settings.music': 'kapalı',
+        });
+        expect(settings.soundEnabled, isTrue);
+        expect(settings.musicEnabled, isTrue);
+      },
+    );
+
+    test('ses ve müzik tercihleri kalıcı olarak saklanır', () async {
+      final settings = await _create();
+      await settings.setSoundEnabled(enabled: false);
+      await settings.setMusicEnabled(enabled: false);
+
+      final reloaded = SettingsController(
+        await SharedPreferences.getInstance(),
+      );
+      expect(reloaded.soundEnabled, isFalse);
+      expect(reloaded.musicEnabled, isFalse);
+    });
   });
 }
