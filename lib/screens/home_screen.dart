@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
 import '../core/format.dart';
@@ -30,6 +32,7 @@ class HomeScreen extends StatelessWidget {
   static const double _twoColumnBreakpoint = 720;
 
   void _openGame(BuildContext context, GameId game) {
+    context.playSfx(Sfx.tap);
     if (context.read<SettingsController>().hapticsEnabled) {
       HapticFeedback.selectionClick();
     }

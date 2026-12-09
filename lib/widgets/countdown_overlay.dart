@@ -2,6 +2,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../core/responsive.dart';
 import '../theme/app_colors.dart';
 
@@ -80,9 +82,7 @@ class _CountdownOverlayState extends State<CountdownOverlay>
     WidgetsBinding.instance.addObserver(this);
     final state = WidgetsBinding.instance.lifecycleState;
     // Uygulama arka plandayken açılırsa geri sayım öne gelince başlar.
-    if (state == null || state == AppLifecycleState.resumed) {
-      _controller.forward();
-    }
+    if (state == null || state == AppLifecycleState.resumed) _start();
   }
 
   @override
@@ -97,7 +97,7 @@ class _CountdownOverlayState extends State<CountdownOverlay>
     if (_controller.isCompleted) return;
     switch (state) {
       case AppLifecycleState.resumed:
-        if (!_controller.isAnimating) _controller.forward(from: 0);
+        if (!_controller.isAnimating) _start();
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
@@ -107,6 +107,12 @@ class _CountdownOverlayState extends State<CountdownOverlay>
       case AppLifecycleState.detached:
         break;
     }
+  }
+
+  /// Geri sayımı baştan başlatır ve ilk sayının sesini çalar.
+  void _start() {
+    context.playSfx(Sfx.countdownTick);
+    _controller.forward(from: 0);
   }
 
   /// Denetleyicinin değerinden şu anki adımın sırası (0..from).
@@ -119,7 +125,9 @@ class _CountdownOverlayState extends State<CountdownOverlay>
 
   void _onTick() {
     final current = widget.from - _stepIndex;
-    if (current != _current) setState(() => _current = current);
+    if (current == _current) return;
+    setState(() => _current = current);
+    context.playSfx(current == 0 ? Sfx.countdownGo : Sfx.countdownTick);
   }
 
   void _onStatus(AnimationStatus status) {

@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
 import '../core/auto_pause.dart';
@@ -148,12 +150,14 @@ class _AlienScreenState extends State<AlienScreen>
     if (hit != null && hit.id != _seenHitId) {
       _seenHitId = hit.id;
       _bursts.add(hit);
+      context.playSfx(Sfx.alienHit);
       changed = true;
     }
     final escape = _logic.lastEscape;
     if (escape != null && escape.id != _seenEscapeId) {
       _seenEscapeId = escape.id;
       _escapes.add(escape);
+      context.playSfx(Sfx.alienMiss);
       changed = true;
     }
     if (_logic.isGameOver && !_recorded) {

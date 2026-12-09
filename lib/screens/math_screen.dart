@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../audio/sounds.dart';
+import '../controllers/audio_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../controllers/stats_controller.dart';
 import '../core/auto_pause.dart';
@@ -154,6 +156,7 @@ class _MathScreenState extends State<MathScreen>
     final event = _logic.lastEvent;
     if (event == null || event.id == _handledEventId) return;
     _handledEventId = event.id;
+    context.playSfx(event.isCorrect ? Sfx.correct : Sfx.wrong);
     if (context.read<SettingsController>().hapticsEnabled) {
       unawaited(HapticFeedback.lightImpact());
     }

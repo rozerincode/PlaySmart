@@ -6,7 +6,7 @@ import '../controllers/stats_controller.dart';
 import '../core/app_info.dart';
 import '../core/responsive.dart';
 
-/// Ayarlar alt sayfasını açar (tema, titreşim, skorları sıfırlama).
+/// Ayarlar alt sayfasını açar (tema, titreşim, ses, müzik, skorları sıfırlama).
 Future<void> showSettingsSheet(BuildContext context) =>
     showModalBottomSheet<void>(
       context: context,
@@ -14,7 +14,7 @@ Future<void> showSettingsSheet(BuildContext context) =>
       builder: (_) => const SettingsSheet(),
     );
 
-/// Tema modu, titreşim tercihi ve skor sıfırlama seçeneklerini içeren
+/// Tema modu, titreşim, ses ve müzik tercihleri ile skor sıfırlama seçeneklerini içeren
 /// alt sayfa (FG-8).
 class SettingsSheet extends StatelessWidget {
   /// Ayarlar alt sayfasını oluşturur.
@@ -121,6 +121,22 @@ class SettingsSheet extends StatelessWidget {
               value: settings.hapticsEnabled,
               onChanged: (enabled) =>
                   settings.setHapticsEnabled(enabled: enabled),
+            ),
+            SwitchListTile(
+              secondary: const Icon(Icons.volume_up_rounded),
+              title: const Text('Ses efektleri'),
+              subtitle: const Text('Dokunma, doğru/yanlış ve oyun sesleri'),
+              value: settings.soundEnabled,
+              onChanged: (enabled) =>
+                  settings.setSoundEnabled(enabled: enabled),
+            ),
+            SwitchListTile(
+              secondary: const Icon(Icons.music_note_rounded),
+              title: const Text('Müzik'),
+              subtitle: const Text('Menüde ve oyunlarda arka plan müziği'),
+              value: settings.musicEnabled,
+              onChanged: (enabled) =>
+                  settings.setMusicEnabled(enabled: enabled),
             ),
             ListTile(
               leading: Icon(Icons.restart_alt_rounded, color: scheme.error),

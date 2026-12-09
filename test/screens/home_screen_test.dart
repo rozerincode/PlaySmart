@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:playsmart/controllers/settings_controller.dart';
 import 'package:playsmart/models/game_id.dart';
 import 'package:playsmart/models/game_score.dart';
 import 'package:playsmart/screens/alien_screen.dart';
@@ -11,6 +12,8 @@ import 'package:playsmart/screens/home_screen.dart';
 import 'package:playsmart/screens/math_screen.dart';
 import 'package:playsmart/widgets/game_card.dart';
 import 'package:playsmart/widgets/game_detail_sheet.dart';
+import 'package:playsmart/widgets/settings_sheet.dart';
+import 'package:provider/provider.dart';
 
 import '../helpers/fake_score_repository.dart';
 import '../helpers/pump_app.dart';
@@ -157,11 +160,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(_app(tester).themeMode, ThemeMode.light);
 
-      final switchFinder = find.byType(Switch);
+      final switchFinder = find.byType(Switch).first;
       expect(tester.widget<Switch>(switchFinder).value, isTrue);
       await tester.tap(switchFinder);
       await tester.pumpAndSettle();
       expect(tester.widget<Switch>(switchFinder).value, isFalse);
+    });
+
+    testWidgets('ses efektleri ve müzik ayrı ayrı kapatılabilir', (
+      tester,
+    ) async {
+      await pumpApp(tester, home: const HomeScreen());
+      await openSettings(tester);
+      final settings = Provider.of<SettingsController>(
+        tester.element(find.byType(SettingsSheet)),
+        listen: false,
+      );
+
+      for (final label in ['Ses efektleri', 'Müzik']) {
+        final tile = find.widgetWithText(SwitchListTile, label);
+        await tester.ensureVisible(tile);
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+      }
+      expect(settings.soundEnabled, isFalse);
+      expect(settings.musicEnabled, isFalse);
+      expect(settings.hapticsEnabled, isTrue);
     });
 
     testWidgets('skor sıfırlama onay ister; Vazgeç skorları korur', (
