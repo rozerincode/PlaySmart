@@ -20,7 +20,8 @@ class _RecordingBackend implements AudioBackend {
   Future<void> playSfx(Sfx sfx) async => effects.add(sfx);
 
   @override
-  Future<void> playMusic(MusicTrack track) async => music.add(track.name);
+  Future<void> playMusic(MusicTrack track, {bool fromStart = false}) async =>
+      music.add(fromStart ? '${track.name}@0' : track.name);
 
   @override
   Future<void> pauseMusic() async => music.add('pause');
@@ -59,25 +60,43 @@ void main() {
         ..requestMusic(MusicTrack.game);
       expect(audio.currentTrack, MusicTrack.game);
       audio.releaseMusic(MusicTrack.game);
-      expect(backend.music, ['menu', 'game', 'menu']);
+      expect(backend.music, ['menu@0', 'game@0', 'menu']);
       audio.releaseMusic(MusicTrack.menu);
       expect(backend.music.last, 'pause');
     });
 
-    test('aynı parça yeniden başlatılmaz', () async {
-      final (audio, backend, _) = await _create();
-      audio
-        ..requestMusic(MusicTrack.game)
-        ..requestMusic(MusicTrack.game);
-      expect(backend.music, ['game']);
-    });
+    test(
+      'her oyun açılışında ve yeniden başlatmada müzik baştan çalar',
+      () async {
+        final (audio, backend, _) = await _create();
+        audio
+          ..requestMusic(MusicTrack.menu)
+          ..requestMusic(MusicTrack.game)
+          ..restartMusic()
+          ..releaseMusic(MusicTrack.game)
+          ..requestMusic(MusicTrack.game);
+        expect(backend.music, ['menu@0', 'game@0', 'game@0', 'menu', 'game@0']);
+      },
+    );
+
+    test(
+      'müzik kapalıyken istenen baştan başlatma açılınca uygulanır',
+      () async {
+        final (audio, backend, settings) = await _create();
+        audio.requestMusic(MusicTrack.game);
+        await settings.setMusicEnabled(enabled: false);
+        audio.restartMusic();
+        await settings.setMusicEnabled(enabled: true);
+        expect(backend.music, ['game@0', 'pause', 'game@0']);
+      },
+    );
 
     test('müzik kapatılınca durur, açılınca devam eder', () async {
       final (audio, backend, settings) = await _create();
       audio.requestMusic(MusicTrack.menu);
       await settings.setMusicEnabled(enabled: false);
       await settings.setMusicEnabled(enabled: true);
-      expect(backend.music, ['menu', 'pause', 'menu']);
+      expect(backend.music, ['menu@0', 'pause', 'menu']);
     });
 
     test('müzik kayıtlı olarak kapalıysa hiç başlamaz', () async {
@@ -93,7 +112,7 @@ void main() {
         ..didChangeAppLifecycleState(AppLifecycleState.paused);
       audio.play(Sfx.tap);
       audio.didChangeAppLifecycleState(AppLifecycleState.resumed);
-      expect(backend.music, ['game', 'pause', 'game']);
+      expect(backend.music, ['game@0', 'pause', 'game']);
       expect(backend.effects, isEmpty);
     });
 
@@ -136,7 +155,7 @@ void main() {
       showGame.value = false;
       await tester.pump();
       expect(audio.currentTrack, MusicTrack.menu);
-      expect(backend.music, ['menu', 'game', 'menu']);
+      expect(backend.music, ['menu@0', 'game@0', 'menu']);
     });
 
     testWidgets('ağaçta ses denetleyicisi yoksa sessizce çalışır', (

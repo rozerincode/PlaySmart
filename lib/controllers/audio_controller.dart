@@ -31,6 +31,8 @@ class AudioController with WidgetsBindingObserver {
   // İstenen parçalar, açılış sırasıyla; sonuncusu çalar.
   final List<MusicTrack> _requested = [];
   MusicTrack? _playing;
+  // Bir sonraki çalışta parça baştan başlasın mı?
+  bool _restartPending = false;
   bool _inForeground = true;
 
   /// Ağaçta [AudioController] varsa onu, yoksa null döner.
@@ -54,9 +56,18 @@ class AudioController with WidgetsBindingObserver {
     unawaited(_backend.playSfx(sfx));
   }
 
-  /// [track] parçasını ister; önceki istekler korunur.
+  /// [track] parçasını ister ve baştan başlatır; önceki istekler korunur.
   void requestMusic(MusicTrack track) {
     _requested.add(track);
+    restartMusic();
+  }
+
+  /// Çalan parçayı baştan başlatır (ör. oyun yeniden başlatılınca).
+  ///
+  /// Müzik kapalıysa ya da uygulama arka plandaysa, müzik bir sonraki
+  /// açılışında baştan çalar.
+  void restartMusic() {
+    _restartPending = true;
     _syncMusic();
   }
 
@@ -72,11 +83,15 @@ class AudioController with WidgetsBindingObserver {
     final wanted = _settings.musicEnabled && _inForeground
         ? currentTrack
         : null;
-    if (wanted == _playing) return;
+    if (wanted == _playing && (wanted == null || !_restartPending)) return;
     _playing = wanted;
-    unawaited(
-      wanted == null ? _backend.pauseMusic() : _backend.playMusic(wanted),
-    );
+    if (wanted == null) {
+      unawaited(_backend.pauseMusic());
+      return;
+    }
+    final fromStart = _restartPending;
+    _restartPending = false;
+    unawaited(_backend.playMusic(wanted, fromStart: fromStart));
   }
 
   @override

@@ -57,6 +57,9 @@ Future<PauseAction> showPauseDialog(
     builder: (_) =>
         PauseDialog(game: game, score: score, fromBackground: fromBackground),
   );
+  if (action == PauseAction.restart && context.mounted) {
+    AudioController.maybeOf(context)?.restartMusic();
+  }
   return action ?? PauseAction.resume;
 }
 

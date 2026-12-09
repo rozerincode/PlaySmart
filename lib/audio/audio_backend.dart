@@ -13,7 +13,8 @@ abstract interface class AudioBackend {
 
   /// [track] müziğini döngüde çalar. Aynı parça duraklatılmışsa kaldığı
   /// yerden devam eder; başka bir parça çalıyorsa onun yerine geçer.
-  Future<void> playMusic(MusicTrack track);
+  /// [fromStart] true ise parça her durumda baştan başlar.
+  Future<void> playMusic(MusicTrack track, {bool fromStart = false});
 
   /// Müziği duraklatır (konum korunur).
   Future<void> pauseMusic();
@@ -34,7 +35,7 @@ class SilentAudioBackend implements AudioBackend {
   Future<void> playSfx(Sfx sfx) async {}
 
   @override
-  Future<void> playMusic(MusicTrack track) async {}
+  Future<void> playMusic(MusicTrack track, {bool fromStart = false}) async {}
 
   @override
   Future<void> pauseMusic() async {}

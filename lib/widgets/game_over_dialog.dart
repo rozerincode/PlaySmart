@@ -77,6 +77,9 @@ Future<GameOverAction> showGameOverDialog(
       details: details,
     ),
   );
+  if (action == GameOverAction.playAgain && context.mounted) {
+    AudioController.maybeOf(context)?.restartMusic();
+  }
   return action ?? GameOverAction.home;
 }
 

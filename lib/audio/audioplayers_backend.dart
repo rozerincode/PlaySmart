@@ -60,14 +60,16 @@ class AudioPlayersBackend implements AudioBackend {
   });
 
   @override
-  Future<void> playMusic(MusicTrack track) => _enqueue(() async {
-    await _setupMusic();
-    if (_loadedTrack != track) {
-      _loadedTrack = track;
-      await _music.setSource(AssetSource(track.asset));
-    }
-    await _music.resume();
-  });
+  Future<void> playMusic(MusicTrack track, {bool fromStart = false}) =>
+      _enqueue(() async {
+        await _setupMusic();
+        if (_loadedTrack != track) {
+          _loadedTrack = track;
+          await _music.setSource(AssetSource(track.asset));
+        }
+        if (fromStart) await _music.seek(Duration.zero);
+        await _music.resume();
+      });
 
   @override
   Future<void> pauseMusic() => _enqueue(_music.pause);
